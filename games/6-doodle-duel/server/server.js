@@ -189,7 +189,7 @@ function createServer(options = {}) {
     const parts = Array.isArray(message.n) ? message.n : [];
     const first = Number.isInteger(parts[0]) && parts[0] >= 0 && parts[0] < D.NICK_A.length ? parts[0] : 0;
     const second = Number.isInteger(parts[1]) && parts[1] >= 0 && parts[1] < D.NICK_B.length ? parts[1] : 0;
-    const character = Number.isInteger(message.ch) && (message.ch === 0 || message.ch === 1)
+    const character = Number.isInteger(message.ch) && message.ch >= 0 && message.ch < D.CONFIG.CHARACTER_COUNT
       ? message.ch
       : 0;
     const uid = typeof message.u === 'string' && /^[a-f0-9]{16}$/i.test(message.u)
@@ -517,18 +517,8 @@ function createServer(options = {}) {
     clearTimer(room.roundTimer);
     room.roundTimer = null;
     const quality = D.drawingQuality(round.strokes, round.prompt);
-    const recognizable = quality >= 0.88;
-    room.players.forEach((player) => {
-      const answer = round.answers.get(player.id);
-      if (answer && !recognizable && answer.points > 0) {
-        player.score = Math.max(0, player.score - answer.points);
-        answer.points = 0;
-        answer.correct = false;
-      }
-    });
-    round.correct.clear();
     round.answers.forEach((answer, playerId) => {
-      if (recognizable && answer.correct) round.correct.add(playerId);
+      if (answer.correct) round.correct.add(playerId);
     });
 
     const deltas = {};
@@ -540,17 +530,24 @@ function createServer(options = {}) {
     });
 
     const drawer = room.players.find((player) => player.id === round.drawerId);
+    let drawing = null;
     if (drawer) {
       const colors = new Set(round.strokes.map((stroke) => stroke.c));
-      const points = D.scoreDraw({
+      const breakdown = D.scoreDrawParts({
         strokes: round.strokes.length,
         identified: round.correct.size > 0,
         colors: colors.size,
-        quality,
-        recognizable: quality >= 0.88
+        accuracy: quality
       });
-      drawer.score += points;
-      deltas[drawer.id] = points;
+      drawer.score += breakdown.total;
+      deltas[drawer.id] = breakdown.total;
+      drawing = {
+        accuracy: quality,
+        accuracyPoints: breakdown.accuracy,
+        completionPoints: breakdown.completion,
+        clearPoints: breakdown.clear,
+        creativePoints: breakdown.creative
+      };
     }
 
     room.players.forEach((player) => { scores[player.id] = player.score; });
@@ -558,7 +555,8 @@ function createServer(options = {}) {
       t: 'end',
       s: scores,
       d: deltas,
-      answer: round.prompt
+      answer: round.prompt,
+      drawing
     };
     room.lastEnd = endMessage;
     room.phase = 'result';

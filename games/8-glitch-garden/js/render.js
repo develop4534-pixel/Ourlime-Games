@@ -1,4 +1,4 @@
-/* GLITCH GARDEN — canvas rendering: responsive fit, parallax, world, robot, effects */
+/* GLITCH GARDEN — canvas rendering: responsive fit, parallax, world, Limey and effects */
 (function () {
   'use strict';
   var GG = window.GG;
@@ -260,15 +260,22 @@
   function drawBug(b, t) {
     var cx = b.x + b.w / 2, cy = b.y + b.h / 2 + Math.sin(b.bob) * 2, jit = Math.sin(t * 40 + b.x) > 0.93 ? 2 : 0;
     ctx.save(); ctx.translate(cx + jit, cy); ctx.scale(b.dir, 1);
-    var fl = Math.sin(t * 40) * 4;
-    ctx.fillStyle = 'rgba(160,255,255,.75)'; ctx.strokeStyle = '#0a6a7a'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.ellipse(-3, -8, 6, 3 + fl * 0.2, -0.5, 0, 7); ctx.fill(); ctx.stroke();
+    var flap = Math.sin(t * 24 + b.bob) * 2.5;
+    var glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 16);
+    glow.addColorStop(0, 'rgba(25,211,255,.46)'); glow.addColorStop(1, 'rgba(25,211,255,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, 16, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(160,255,255,.7)'; ctx.strokeStyle = '#0a6a7a'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(-4, -7, 5, 3 + flap * 0.25, -0.55, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(4, -7, 5, 3 - flap * 0.25, 0.55, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#2a0a66'; ctx.lineWidth = 1.6; ctx.beginPath();
+    ctx.moveTo(-5, 5); ctx.lineTo(-8, 10); ctx.moveTo(0, 6); ctx.lineTo(0, 11); ctx.moveTo(5, 5); ctx.lineTo(8, 10);
+    ctx.moveTo(-4, -6); ctx.quadraticCurveTo(-8, -14, -5, -16); ctx.moveTo(4, -6); ctx.quadraticCurveTo(8, -14, 5, -16); ctx.stroke();
     ctx.fillStyle = '#7b2cff'; ctx.strokeStyle = '#2a0a66'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(0, 0, 11, 8, 0, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#19d3ff'; ctx.fillRect(-6, -3, 4, 4); ctx.fillRect(1, 2, 3, 3);
-    ctx.fillStyle = '#ff3b5c'; ctx.fillRect(5, -4, 4, 4);
-    ctx.fillStyle = '#fff'; ctx.fillRect(6, -3, 1.5, 1.5);
-    ctx.strokeStyle = '#2a0a66'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-5, 7); ctx.lineTo(-7, 11); ctx.moveTo(0, 8); ctx.lineTo(0, 12); ctx.moveTo(5, 7); ctx.lineTo(7, 11); ctx.stroke();
+    ctx.fillStyle = '#b05cff'; ctx.beginPath(); ctx.ellipse(-1, -3, 6, 3, -0.2, Math.PI, 7); ctx.fill();
+    ctx.fillStyle = '#19d3ff'; ctx.fillRect(-5, -2, 3, 3); ctx.fillRect(0, 2, 3, 3);
+    ctx.fillStyle = '#ff3b5c'; ctx.beginPath(); ctx.arc(5, -3, 2.5, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(5.5, -3.8, 0.9, 0, 7); ctx.fill();
     ctx.restore();
   }
 
@@ -328,65 +335,117 @@
     ctx.restore();
   }
 
-  /* ---------- robot ---------- */
-  function robotPath(g, w, h) { // helper to keep code compact
-    g.beginPath(); g.ellipse(0, 0, w, h, 0, 0, 7);
-  }
+  /* ---------- Limey ---------- */
   function drawRobot(p, t, g, dead) {
-    var cx = p.x + p.w / 2, fy = p.y + p.h;
-    var sq = p.squash || 0;
-    ctx.save();
-    ctx.translate(cx, fy);
-    ctx.scale((p.face || 1) * (1 + sq * 0.5), 1 - sq * 0.5);
+    var skin = GG.characters[g.character] || GG.characters[0];
+    var move = p.grounded ? Math.min(1, Math.abs(p.vx) / GG.PHYS.RUN) : 0;
+    var run = move > 0.04, ph = p.anim, air = !p.grounded;
+    var step = run ? Math.sin(ph) * move : air ? Math.sin(t * 7) * 0.35 : Math.sin(t * 2.5) * 0.1;
+    var bob = run ? Math.abs(Math.sin(ph)) * 0.75 * move : Math.sin(t * 3) * 0.45;
+    var arm = run ? Math.sin(ph) * 4.5 * move : air ? Math.sin(t * 7) * 3 : Math.sin(t * 2.5) * 1.6;
+    var liftLeft = run ? Math.max(0, Math.cos(ph)) * 3 * move : air ? 1.2 + Math.max(0, Math.sin(t * 7)) : Math.max(0, Math.sin(t * 2.5)) * 0.5;
+    var liftRight = run ? Math.max(0, -Math.cos(ph)) * 3 * move : air ? 1.2 + Math.max(0, -Math.sin(t * 7)) : Math.max(0, -Math.sin(t * 2.5)) * 0.5;
+    var cx = p.x + p.w / 2, fy = p.y + p.h, shell;
+
+    ctx.save(); ctx.translate(cx, fy);
+    ctx.scale((p.face || 1) * (1.18 + (p.squash || 0) * 0.35), 1.18 - (p.squash || 0) * 0.35);
     if (dead) ctx.rotate(Math.sin(t * 6) * 0.3);
-    var run = p.grounded && Math.abs(p.vx) > 20, ph = p.anim, bob = run ? Math.abs(Math.sin(ph)) * 1.4 : Math.sin(t * 3) * 0.6;
-    var air = !p.grounded;
-    // shadow
-    if (p.grounded) { ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, -0.5, 9, 2.4, 0, 0, 7); ctx.fill(); }
-    // back arm
-    var armSw = run ? Math.sin(ph) * 5 : air ? -5 : Math.sin(t * 3) * 0.8;
-    ctx.fillStyle = '#e8eef5'; ctx.strokeStyle = '#1e4aa8'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(-8 - armSw * 0.2, -13 + (air ? -4 : armSw * 0.4), 3, 0, 7); ctx.fill(); ctx.stroke();
-    // legs
-    var l1 = run ? Math.sin(ph) * 4 : air ? 2 : 0, l2 = run ? -Math.sin(ph) * 4 : air ? -2 : 0;
-    ctx.fillStyle = '#2f6bf0'; ctx.strokeStyle = '#143a92'; ctx.lineWidth = 1.6;
-    rr(-6.5 + l1 * 0.5, -6 - (air ? 2 : Math.max(0, -Math.sin(ph) * 2 * (run ? 1 : 0))), 5.5, 6, 2);
-    rr(1 + l2 * 0.5, -6 - (air ? 0 : Math.max(0, Math.sin(ph) * 2 * (run ? 1 : 0))), 5.5, 6, 2);
-    // torso
-    ctx.fillStyle = '#f4f8ff'; ctx.strokeStyle = '#1e4aa8'; ctx.lineWidth = 1.8;
-    rr(-5.5, -15 - bob * 0.3, 11, 10, 3.5);
-    ctx.fillStyle = '#2f6bf0'; ctx.fillRect(-3, -12 - bob * 0.3, 6, 2.4);
-    // head
-    ctx.save(); ctx.translate(0, -17 - bob);
-    ctx.fillStyle = '#f4f8ff'; ctx.strokeStyle = '#1e4aa8'; ctx.lineWidth = 2;
-    robotPath(ctx, 11.5, 9.8); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#2f6bf0'; ctx.beginPath(); ctx.ellipse(-11.3, 0.6, 2.6, 4.4, 0, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(11.3, 0.6, 2.6, 4.4, 0, 0, 7); ctx.fill(); ctx.stroke();
-    // visor
-    ctx.fillStyle = '#0d1426'; ctx.strokeStyle = '#13213f'; ctx.lineWidth = 1;
-    rr(-8.4, -5.6, 16.8, 11.4, 5.2);
-    // eyes
-    var blink = (t % 3.2) > 3.05, hurt = g.invuln > 1.2 || dead;
-    ctx.strokeStyle = '#2ee6ff'; ctx.lineWidth = 2.1; ctx.lineCap = 'round';
-    ctx.shadowColor = '#19d3ff'; ctx.shadowBlur = 5;
-    if (hurt) { ctx.beginPath(); ctx.moveTo(-5.4, -1.8); ctx.lineTo(-1.8, 1.6); ctx.moveTo(-1.8, -1.8); ctx.lineTo(-5.4, 1.6); ctx.moveTo(1.8, -1.8); ctx.lineTo(5.4, 1.6); ctx.moveTo(5.4, -1.8); ctx.lineTo(1.8, 1.6); ctx.stroke(); }
-    else if (blink) { ctx.beginPath(); ctx.moveTo(-5.6, 0.4); ctx.lineTo(-1.8, 0.4); ctx.moveTo(1.8, 0.4); ctx.lineTo(5.6, 0.4); ctx.stroke(); }
-    else if (air && p.vy < 0) { ctx.beginPath(); ctx.arc(-3.6, 0.2, 2.1, 0, 7); ctx.arc(3.6, 0.2, 2.1, 0, 7); ctx.fillStyle = '#2ee6ff'; ctx.fill(); }
-    else { ctx.beginPath(); ctx.arc(-3.7, 1.6, 2.5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); ctx.beginPath(); ctx.arc(3.7, 1.6, 2.5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
-    ctx.shadowBlur = 0; ctx.lineCap = 'butt';
-    // sprout
-    var sw = (run ? Math.sin(ph * 2) * 1.2 : Math.sin(t * 2.5) * 0.6) - (air ? p.vy * 0.004 : 0);
-    ctx.strokeStyle = '#1a5c26'; ctx.lineWidth = 1.4; ctx.fillStyle = '#4fd45f';
-    ctx.beginPath(); ctx.moveTo(0, -9.5); ctx.lineTo(0, -12); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, -12); ctx.quadraticCurveTo(-6 + sw, -18, -10 + sw, -13); ctx.quadraticCurveTo(-5 + sw, -10.5, 0, -12); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, -12); ctx.quadraticCurveTo(6 + sw, -19, 10.5 + sw, -14.5); ctx.quadraticCurveTo(5 + sw, -11, 0, -12); ctx.fill(); ctx.stroke();
-    ctx.restore();
-    // front arm
-    ctx.fillStyle = '#e8eef5'; ctx.strokeStyle = '#1e4aa8'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(8 + armSw * 0.2, -12.5 + (air ? -5 : -armSw * 0.4), 3.2, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.restore();
-    function rr(x, y, w, h, r) {
-      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (p.grounded) { ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, -0.5, 10, 2.3, 0, 0, 7); ctx.fill(); }
+    ctx.save(); ctx.translate(0, -bob);
+    shell = ctx.createLinearGradient(-11, -36, 11, -3);
+    shell.addColorStop(0, skin.bodyLight); shell.addColorStop(0.48, skin.body); shell.addColorStop(1, skin.shadow);
+
+    var leftFootX = -4 + step * 0.8, rightFootX = 4 - step * 0.8;
+    var leftFootY = 2.2 - liftLeft, rightFootY = 2.2 - liftRight;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = skin.outline; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-4, -7); ctx.lineTo(leftFootX, leftFootY - 1); ctx.moveTo(4, -7); ctx.lineTo(rightFootX, rightFootY - 1); ctx.stroke();
+    ctx.strokeStyle = skin.body; ctx.lineWidth = 2.3; ctx.stroke();
+    drawBoot(leftFootX, leftFootY, -0.12 + step * 0.08);
+    drawBoot(rightFootX, rightFootY, 0.12 - step * 0.08);
+
+    drawArm(-1); drawArm(1);
+    ctx.fillStyle = skin.panel; ctx.strokeStyle = skin.outline; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(-8, -13, 3, 0, 7); ctx.arc(8, -13, 3, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = skin.panelLight;
+    ctx.beginPath(); ctx.arc(-8, -13, 1.25, 0, 7); ctx.arc(8, -13, 1.25, 0, 7); ctx.fill();
+
+    ctx.fillStyle = shell; ctx.strokeStyle = skin.outline; ctx.lineWidth = 1.45;
+    rounded(-8, -16, 16, 13, 4);
+    ctx.fillStyle = skin.panel; ctx.strokeStyle = skin.outline; ctx.lineWidth = 0.9;
+    rounded(-4, -13, 8, 6.5, 2);
+    ctx.fillStyle = skin.panelLight; ctx.fillRect(-2.6, -11.4, 5.2, 1.1);
+    ctx.fillStyle = skin.eye; ctx.globalAlpha = 0.9; ctx.fillRect(-1.6, -9.1, 1, 1); ctx.fillRect(0.6, -9.1, 1, 1); ctx.globalAlpha = 1;
+    ctx.fillStyle = skin.shadow; ctx.strokeStyle = skin.outline; ctx.lineWidth = 0.8;
+    rounded(-3.5, -19, 7, 4, 1.5);
+
+    ctx.fillStyle = skin.panel; ctx.strokeStyle = skin.outline; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(-10.2, -27, 4.1, 0, 7); ctx.arc(10.2, -27, 4.1, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = skin.panelLight;
+    ctx.beginPath(); ctx.arc(-10.2, -27, 2.4, 0, 7); ctx.arc(10.2, -27, 2.4, 0, 7); ctx.fill();
+    ctx.fillStyle = shell; ctx.strokeStyle = skin.outline; ctx.lineWidth = 1.5;
+    rounded(-12, -36, 24, 21, 7);
+    ctx.fillStyle = skin.panel; ctx.strokeStyle = skin.outline; ctx.lineWidth = 0.8;
+    rounded(-4, -35.3, 8, 2.5, 1);
+    ctx.fillStyle = skin.visor; ctx.strokeStyle = skin.panel; ctx.lineWidth = 1.2;
+    rounded(-9, -32, 18, 12, 4.5);
+    ctx.globalAlpha = 0.24; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.7;
+    ctx.beginPath(); ctx.moveTo(-5.5, -30); ctx.lineTo(-2.5, -30); ctx.stroke(); ctx.globalAlpha = 1;
+
+    var blink = (t % 3.6) > 3.43;
+    ctx.strokeStyle = skin.eye; ctx.lineWidth = 1.7; ctx.lineCap = 'round';
+    if (dead || (g.invuln > 1.2 && !blink)) {
+      ctx.beginPath(); ctx.moveTo(-5.5, -27.7); ctx.lineTo(-2.8, -24.8); ctx.moveTo(-2.8, -27.7); ctx.lineTo(-5.5, -24.8);
+      ctx.moveTo(2.8, -27.7); ctx.lineTo(5.5, -24.8); ctx.moveTo(5.5, -27.7); ctx.lineTo(2.8, -24.8); ctx.stroke();
+    } else if (blink) {
+      ctx.beginPath(); ctx.moveTo(-5.8, -25.5); ctx.quadraticCurveTo(-4.1, -24.3, -2.4, -25.5);
+      ctx.moveTo(2.4, -25.5); ctx.quadraticCurveTo(4.1, -24.3, 5.8, -25.5); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.ellipse(-4.1, -26, 2, 2.3, 0, Math.PI, Math.PI * 2);
+      ctx.ellipse(4.1, -26, 2, 2.3, 0, Math.PI, Math.PI * 2); ctx.stroke();
+    }
+
+    ctx.strokeStyle = skin.leaf; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, -36); ctx.lineTo(0, -40); ctx.stroke();
+    ctx.fillStyle = skin.leaf; ctx.strokeStyle = skin.outline; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(0, -39); ctx.quadraticCurveTo(-5, -46, -9, -43); ctx.quadraticCurveTo(-6, -38, 0, -39);
+    ctx.moveTo(0, -39); ctx.quadraticCurveTo(5, -46, 9, -43); ctx.quadraticCurveTo(6, -38, 0, -39); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = skin.leafLight; ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.moveTo(-7, -43); ctx.lineTo(-1, -39.5); ctx.moveTo(7, -43); ctx.lineTo(1, -39.5); ctx.stroke();
+
+    drawHand(-1); drawHand(1);
+    ctx.restore(); ctx.restore();
+
+    function drawArm(side) {
+      var swing = arm * side;
+      var elbowX = side * 11, elbowY = -10 - swing * 0.18;
+      var handX = side * (14 + swing * 0.24), handY = -7 - swing * 0.42;
+      ctx.strokeStyle = skin.outline; ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.moveTo(side * 8, -13); ctx.lineTo(elbowX, elbowY); ctx.lineTo(handX, handY); ctx.stroke();
+      ctx.strokeStyle = skin.body; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = skin.panel; ctx.strokeStyle = skin.outline; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.arc(elbowX, elbowY, 2.1, 0, 7); ctx.fill(); ctx.stroke();
+    }
+    function drawHand(side) {
+      var swing = arm * side;
+      var handX = side * (14 + swing * 0.24), handY = -7 - swing * 0.42;
+      ctx.fillStyle = shell; ctx.strokeStyle = skin.outline; ctx.lineWidth = 1;
+      rounded(handX - 2.1, handY - 1.8, 4.2, 3.7, 1.4);
+      ctx.fillStyle = skin.panelLight;
+      ctx.beginPath(); ctx.arc(handX + side * 0.35, handY, 0.65, 0, 7); ctx.fill();
+    }
+    function drawBoot(x, y, angle) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+      ctx.fillStyle = skin.body; ctx.strokeStyle = skin.outline; ctx.lineWidth = 0.9;
+      rounded(-3, -1.7, 6, 3.7, 1.3);
+      ctx.fillStyle = skin.panel; ctx.strokeStyle = skin.outline; ctx.lineWidth = 0.7;
+      rounded(-3, 1, 6, 1.2, 0.5);
+      ctx.restore();
+    }
+    function rounded(x, y, w, h, r) {
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
   }
 
@@ -414,7 +473,7 @@
     for (i = 0; i < g.checks.length; i++) if (g.checks[i].x > camL - 40 && g.checks[i].x < camR + 40) drawCheck(g.checks[i], t);
     drawExit(g.exit, t);
     for (i = 0; i < g.hazards.length; i++) { var hz = g.hazards[i]; if (hz.x + hz.w > camL - 20 && hz.x < camR + 20) drawHazard(hz, t); }
-    for (i = 0; i < g.bugs.length; i++) drawBug(g.bugs[i], t);
+    for (i = 0; i < g.bugs.length; i++) if (g.bugs[i].alive) drawBug(g.bugs[i], t);
     for (i = 0; i < g.items.length; i++) {
       var it = g.items[i]; if (it.got || it.x < camL - 30 || it.x > camR + 30) continue;
       if (it.kind === 'coin') drawCoin(it, t); else drawStar(it, t);

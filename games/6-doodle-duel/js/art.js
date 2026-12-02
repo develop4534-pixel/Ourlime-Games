@@ -84,22 +84,33 @@
     scheduleNormalization();
   }
 
-  /* ───────── the two original doodle characters ─────────
-     kind 0 = blue (confident, energetic) · kind 1 = red (competitive, playful)
+  /* ───────── Limey character variants ─────────
+     Skins are unlocked through free play; there are no paid cosmetics.
      states are CSS classes on the wrapper: st-idle | st-win | st-sad | st-react */
   var PAL = [
     { main: '#1e7bff', dark: '#0b3fb8', light: '#4fe3ff', glow: '#00d5ff' },
-    { main: '#ff3a2e', dark: '#b3140d', light: '#ff9a3c', glow: '#ff7a1c' }
+    { main: '#ff3a2e', dark: '#b3140d', light: '#ff9a3c', glow: '#ff7a1c' },
+    { main: '#45c96b', dark: '#16833d', light: '#b8ff70', glow: '#64ff9a' },
+    { main: '#a259ff', dark: '#5b24a8', light: '#e1a8ff', glow: '#ca75ff' }
   ];
+  var SKIN_NAMES = ['Limey Classic', 'Limey Ember', 'Limey Leaf', 'Limey Cosmic'];
   var uid = 0;
   function char(kind, state, opts) {
     opts = opts || {};
-    var p = PAL[kind === 1 ? 1 : 0], id = 'c' + (++uid), flip = opts.flip ? ' flip' : '';
+    kind = Number.isInteger(kind) && kind >= 0 && kind < PAL.length ? kind : 0;
+    var p = PAL[kind], id = 'c' + (++uid), flip = opts.flip ? ' flip' : '';
     var k = kind === 1 ? 'red' : 'blue';
+    var detail = kind === 1
+      ? '<path d="M57 39 Q100 23 143 39" fill="none" stroke="' + p.light + '" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="31" r="5" fill="#ffd23f" stroke="#111" stroke-width="3"/>'
+      : kind === 2
+        ? '<path d="M99 35 Q70 10 82 -3 Q108 5 103 34Z" fill="' + p.light + '" stroke="#111" stroke-width="4"/><path d="M99 31 Q94 15 84 7" fill="none" stroke="' + p.dark + '" stroke-width="3" stroke-linecap="round"/>'
+        : kind === 3
+          ? '<path d="M74 39 L63 15 M126 39 L137 15" fill="none" stroke="' + p.light + '" stroke-width="7" stroke-linecap="round"/><path d="M58 14 L63 5 L68 14 L63 19Z M132 14 L137 5 L142 14 L137 19Z" fill="#ffd23f" stroke="#111" stroke-width="3"/>'
+          : '';
     var brow = kind === 1
       ? '<path class="brow" d="M66 52 L92 62 M134 52 L108 62" />'
       : '<path class="brow" d="M66 60 L92 54 M134 60 L108 54" />';
-    return '<div class="char ' + k + ' st-' + (state || 'idle') + flip + '" role="img" aria-label="' + (opts.label || (kind === 1 ? 'Red doodle fighter' : 'Blue doodle fighter')) + '">' +
+    return '<div class="char ' + k + ' st-' + (state || 'idle') + flip + '" role="img" aria-label="' + (opts.label || SKIN_NAMES[kind]) + '">' +
       '<svg viewBox="0 -14 200 264" class="char-svg" focusable="false" aria-hidden="true">' +
       '<defs><radialGradient id="' + id + 'g" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="' + p.light + '"/><stop offset="1" stop-color="' + p.main + '"/></radialGradient></defs>' +
       '<ellipse class="shadow" cx="100" cy="240" rx="52" ry="8" fill="#000" opacity=".22"/>' +
@@ -134,6 +145,7 @@
           '<path class="mouth m-sad" d="M88 110 Q100 98 112 110" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>' +
           '<path class="mouth m-react" d="M100 100 a7 9 0 1 0 .1 0z" fill="#111"/>' +
         '</g>' +
+        detail +
         '<g class="crown-g"><path d="M70 30 L74 6 L88 20 L100 -2 L112 20 L126 6 L130 30 Z" fill="#ffd23f" stroke="#111" stroke-width="5" stroke-linejoin="round"/><rect x="70" y="28" width="60" height="9" rx="3" fill="#ffb300" stroke="#111" stroke-width="4"/></g>' +
       '</g></svg></div>';
   }
@@ -144,5 +156,5 @@
     return s;
   }
 
-  root.ART = { ui: ui, UI: UI, promptIcon: promptIcon, char: char, stars: stars, PAL: PAL };
+  root.ART = { ui: ui, UI: UI, promptIcon: promptIcon, char: char, stars: stars, PAL: PAL, SKIN_NAMES: SKIN_NAMES };
 })(typeof self !== 'undefined' ? self : this);

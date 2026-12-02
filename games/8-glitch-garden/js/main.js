@@ -4,7 +4,7 @@
   var GG = window.GG, $ = GG.$;
 
   var app = {
-    state: 'welcome', // welcome | menu | levels | howto | settings | credits | playing | ending | paused | victory | gameover
+    state: 'welcome', // welcome | menu | levels | characters | howto | settings | credits | playing | ending | paused | victory | gameover
     game: null, levelId: 1, settingsReturn: 'menu',
     timers: [], last: 0, t: 0, raf: 0
   };
@@ -22,6 +22,7 @@
     GG.ui.showScreen(id);
     if (id === 'welcome') GG.render.sparkles.start(); else GG.render.sparkles.stop();
     if (id === 'levels') GG.ui.buildLevels(function (lid) { sfx('click'); GG.ui.go(function () { startLevel(lid); }); });
+    if (id === 'characters') GG.ui.buildCharacters();
     if (id === 'settings') GG.ui.syncSettings();
   }
 
@@ -70,6 +71,7 @@
       case 'sfx': sfx(data); break;
       case 'toast': GG.ui.toast(data); break;
       case 'star': GG.ui.toast('Star!  +100'); break;
+      case 'stomp': GG.ui.toast('Glitch Mite!  +100'); break;
       case 'hurtfx': GG.render.shake(0.25); break;
       case 'win':
         app.state = 'ending'; GG.input.setGameplay(false);
@@ -85,8 +87,12 @@
   function showVictory() {
     var g = app.game; if (!g) return;
     var hasNext = app.levelId < GG.levels.length;
+    var unlock = null;
+    for (var i = 0; i < GG.characters.length; i++) {
+      if (GG.characters[i].unlockLevel === g.id && !GG.save.isCharacterUnlocked(GG.characters[i].id)) unlock = GG.characters[i];
+    }
     var newBest = GG.save.complete(g.id, g.score, g.stars, g.coins);
-    GG.ui.fillVictory(g, newBest, hasNext);
+    GG.ui.fillVictory(g, newBest, hasNext, unlock && GG.save.isCharacterUnlocked(unlock.id) ? unlock.name : '');
     app.state = 'victory';
     GG.ui.showOverlay('victory');
     if (!(GG.save.settings().reduce || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches))) GG.render.confetti.start();
@@ -125,10 +131,10 @@
       GG.ui.go(function () { toScreen('menu'); });
     });
     on('mPlay', function () { sfx('click'); GG.ui.go(function () { startLevel(1); }); });
-    nav('mLevels', 'levels'); nav('mHow', 'howto');
+    nav('mLevels', 'levels'); nav('mCharacters', 'characters'); nav('mHow', 'howto');
     on('mSettings', function () { sfx('click'); app.settingsReturn = 'menu'; GG.ui.go(function () { toScreen('settings'); }); });
     nav('mCredits', 'credits');
-    nav('lvBack', 'menu'); nav('hwBack', 'menu'); nav('crBack', 'menu');
+    nav('lvBack', 'menu'); nav('chBack', 'menu'); nav('hwBack', 'menu'); nav('crBack', 'menu');
     on('setBack', function () {
       sfx('click');
       if (app.settingsReturn === 'paused') { GG.ui.go(function () { GG.ui.hideScreens(); app.state = 'paused'; GG.ui.showOverlay('pause'); }); }
@@ -163,7 +169,7 @@
       var s = app.state;
       if (s === 'paused') { if (code === 'Escape' || code === 'KeyP') { sfx('click'); resume(); } return; }
       if (code !== 'Escape') return;
-      if (s === 'levels' || s === 'howto' || s === 'credits') { sfx('click'); GG.ui.go(function () { toScreen('menu'); }); }
+      if (s === 'levels' || s === 'characters' || s === 'howto' || s === 'credits') { sfx('click'); GG.ui.go(function () { toScreen('menu'); }); }
       else if (s === 'settings') { $('setBack').click(); }
     });
     GG.ui.initKeyNav(inGameplay);
@@ -199,7 +205,7 @@
     var started = false;
     function begin() { if (started) return; started = true; toScreen('welcome'); app.last = performance.now(); app.raf = requestAnimationFrame(frame); }
     img.onload = begin; img.onerror = begin;
-    img.src = 'assets/cover.jpg';
+    img.src = 'assets/robot.jpg';
     setTimeout(begin, 2500);
   }
 

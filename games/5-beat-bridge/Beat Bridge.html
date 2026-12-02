@@ -11,8 +11,8 @@
 <style>
 :root{--ink:#f4f0ff;--dim:#a99cd6;--cy:#27e1ff;--mg:#ff3fd8;--yl:#ffd21f;--or:#ff5e1a;--bg:#07020f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Trebuchet MS',system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
-#c{position:fixed;left:0;top:0;width:100%;height:100%;display:block}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Trebuchet MS',system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;left:0;top:0;width:100%;height:100%;height:100dvh;display:block}
 .scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px);background:radial-gradient(ellipse at 50% 15%,rgba(255,63,216,.2),transparent 60%),rgba(7,2,15,.8);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);overflow-y:auto;touch-action:pan-y;text-align:center;z-index:5}
 .scr.on{display:flex}
 .scr.clear{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -112,8 +112,8 @@ canvas#av{width:150px;height:150px}
 const $=id=>document.getElementById(id);
 const cv=$('c'),g=cv.getContext('2d');
 let W=1,H=1,DPR=1;
-function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);}
-window.addEventListener('resize',resize);resize();
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.visualViewport?window.visualViewport.height:window.innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);}
+window.addEventListener('resize',resize);if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);resize();
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
 const LEAD=2,LOOK=1.8,SEG=28,LC=['#27e1ff','#ff9f1a'];

@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1b6ee0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='36' r='24' fill='%23fff' stroke='%231e63e9' stroke-width='5'/%3E%3Crect x='14' y='26' width='36' height='20' rx='10' fill='%23101a2e'/%3E%3Cpath d='M20 38q4-6 8 0M36 38q4-6 8 0' stroke='%2319d3ff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M32 12q-2-8 8-8 0 8-8 8z' fill='%2335c24a'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M29 17Q18 3 10 10q5 12 19 10m7-3Q47 3 55 10q-5 12-19 10' fill='%23459c3e'/%3E%3Crect x='9' y='18' width='46' height='40' rx='14' fill='%23f4f8fc' stroke='%232e506c' stroke-width='4'/%3E%3Crect x='15' y='25' width='34' height='22' rx='8' fill='%2310243a' stroke='%23177bd0' stroke-width='3'/%3E%3Cpath d='M21 36q4-8 8 0m6 0q4-8 8 0' fill='none' stroke='%2342f3ff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -33,11 +33,11 @@
   <!-- A. WELCOME -->
   <section id="welcome" class="screen" aria-label="Welcome">
     <div class="backdrop"><div class="blur"></div><div class="dim"></div></div>
-    <div class="art" role="img" aria-label="Glitch Garden cover art: a friendly white and blue robot running through a floating-island garden"></div>
+    <div class="art" role="img" aria-label="Limey, the friendly garden robot exploring a floating garden"></div>
     <canvas id="sparkles"></canvas>
     <button class="sqbtn sound-toggle" data-sound-toggle aria-label="Toggle sound" aria-pressed="false"><svg><use href="#i-sound"/></svg></button>
     <div class="strip">
-      <p class="subtitle">A Tiny Robot. A Giant Adventure.</p>
+      <p class="subtitle">Limey. A Giant Garden Adventure.</p>
       <button class="btn big pulse" id="btnWelcome" type="button">Welcome</button>
     </div>
   </section>
@@ -46,7 +46,7 @@
   <section id="menu" class="screen" aria-label="Main menu">
     <div class="backdrop menu-bg"><div class="blur"></div><div class="dim"></div></div>
     <div class="layout">
-      <div class="robot-card" role="img" aria-label="The Glitch Garden robot"></div>
+      <div class="limey-card" role="img" aria-label="Limey, the Glitch Garden robot"></div>
       <div class="col">
         <div class="logo" role="img" aria-label="Glitch Garden"></div>
         <div class="panel menu-panel">
@@ -54,6 +54,7 @@
           <div class="stack">
             <button class="btn" id="mPlay" type="button">Play</button>
             <button class="btn blue" id="mLevels" type="button">Levels</button>
+            <button class="btn" id="mCharacters" type="button">Characters</button>
             <button class="btn orange" id="mHow" type="button">How to Play</button>
             <button class="btn blue" id="mSettings" type="button">Settings</button>
             <button class="btn" id="mCredits" type="button">Credits</button>
@@ -75,6 +76,17 @@
     </div></div>
   </section>
 
+  <!-- CHARACTER SELECT -->
+  <section id="characters" class="screen" aria-label="Character selection">
+    <div class="backdrop menu-bg"><div class="blur"></div><div class="dim"></div></div>
+    <div class="screen-center"><div class="panel dialog wide scroll">
+      <h2>Choose Limey</h2>
+      <div class="character-grid" id="characterGrid"></div>
+      <p class="sub-title">Every style is free and unlocks through play. No purchases.</p>
+      <div class="row"><button class="btn orange" id="chBack" type="button">Back</button></div>
+    </div></div>
+  </section>
+
   <!-- HOW TO PLAY -->
   <section id="howto" class="screen" aria-label="How to play">
     <div class="backdrop menu-bg"><div class="blur"></div><div class="dim"></div></div>
@@ -83,9 +95,11 @@
       <div class="howto-grid">
         <div class="box"><h3>Move</h3><p><span class="tag">←</span><span class="tag">→</span> or <span class="tag">A</span><span class="tag">D</span> on keyboard. On touch screens use the round arrow buttons.</p></div>
         <div class="box"><h3>Jump</h3><p><span class="tag">Space</span>, <span class="tag">W</span> or <span class="tag">↑</span>. Hold for a higher jump. Touch: the big orange button.</p></div>
+        <div class="box"><h3>Stomp</h3><p>Land on a Glitch Mite from above to bounce off, defeat it and earn 100 points. Touching it from the side hurts.</p></div>
         <div class="box"><h3>Collect</h3><p>Grab coins for points. Find the glowing stars (3 per garden) for big bonuses.</p></div>
         <div class="box"><h3>Avoid</h3><p>Thorns, brambles and bottomless gaps hurt. Crumbling leaf-planks fall soon after you land on them!</p></div>
         <div class="box"><h3>Checkpoints</h3><p>Touch a flower flag to save your spot. If you fall, you restart there.</p></div>
+        <div class="box"><h3>Free styles</h3><p>Unlock new Limey looks by completing gardens. Styles are cosmetic; no purchases are needed.</p></div>
         <div class="box"><h3>Finish</h3><p>Reach the glowing garden gate to complete a level and unlock the next. <span class="tag">Esc</span> or <span class="tag">P</span> pauses.</p></div>
       </div>
       <div class="row" style="margin-top:1.2em"><button class="btn orange" id="hwBack" type="button">Back</button></div>
@@ -115,9 +129,9 @@
     <div class="screen-center"><div class="panel dialog scroll credits">
       <h2>Credits</h2>
       <p class="big">GLITCH GARDEN</p>
-      <p>A tiny robot. A giant adventure.</p>
+      <p>Limey. A giant garden adventure.</p>
       <p><b>Game design &amp; code</b><br>Built with HTML5 Canvas + JavaScript</p>
-      <p><b>Cover art</b><br>Supplied Glitch Garden artwork</p>
+      <p><b>Character art</b><br>Original Limey illustration</p>
       <p><b>Music &amp; sound</b><br>Generated live with the Web Audio API</p>
       <p><b>Interface</b><br>Wood-and-vine UI kit drawn in CSS</p>
       <p>Thanks for playing!</p>
@@ -176,6 +190,7 @@
         <div class="stat"><b id="vScore">0</b><span>Score</span></div>
       </div>
       <p class="sub-title" id="vBest" style="margin-top:-.2em"></p>
+      <p class="unlock-note" id="vUnlock" role="status" aria-live="polite"></p>
       <div class="stack">
         <button class="btn" id="vNext" type="button">Next Level</button>
         <button class="btn blue" id="vReplay" type="button">Replay</button>
@@ -211,6 +226,5 @@
 <script src="js/render.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
-<script src="../hub-return.js" defer></script>
-<script src="../voice-chat.js?v=20261121-2" defer></script></body>
+<script src="../hub-return.js" defer></script></body>
 </html>

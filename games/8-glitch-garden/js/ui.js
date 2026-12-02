@@ -3,7 +3,7 @@
   'use strict';
   var GG = window.GG, $ = GG.$;
   var busy = false, toastTimer = null, hudCache = {}, lvMsgTimer = null;
-  var SCREENS = ['welcome', 'menu', 'levels', 'howto', 'settings', 'credits'];
+  var SCREENS = ['welcome', 'menu', 'levels', 'characters', 'howto', 'settings', 'credits'];
   var OVERLAYS = ['pause', 'victory', 'gameover'];
   var hideTimers = {};
 
@@ -101,6 +101,33 @@
       });
     },
 
+    buildCharacters: function () {
+      var grid = $('characterGrid'); grid.innerHTML = '';
+      GG.characters.forEach(function (character) {
+        var unlocked = GG.save.isCharacterUnlocked(character.id);
+        var selected = GG.save.data.character === character.id;
+        var requirement = character.unlockLevel ? GG.levels[character.unlockLevel - 1].name : '';
+        var b = document.createElement('button');
+        b.type = 'button'; b.disabled = !unlocked;
+        b.className = 'card character-card' + (unlocked ? '' : ' locked') + (selected ? ' chosen' : '');
+        b.setAttribute('aria-pressed', String(selected));
+        b.setAttribute('aria-label', character.name + (selected ? ', selected' : '') + (unlocked ? '' : ', locked. Complete ' + requirement + ' to unlock'));
+        b.innerHTML =
+          '<span class="character-art" style="--char-body:' + character.body + ';--char-body-light:' + character.bodyLight + ';--char-shadow:' + character.shadow + ';--char-outline:' + character.outline + ';--char-panel:' + character.panel + ';--char-panel-light:' + character.panelLight + ';--char-visor:' + character.visor + ';--char-eye:' + character.eye + ';--char-leaf:' + character.leaf + ';--char-leaf-light:' + character.leafLight + ';--char-glow:' + character.glow + '">' +
+            '<span class="character-preview"><i class="preview-arms"></i><i class="preview-feet"></i><i class="preview-leaf"></i><i class="preview-body"></i></span>' +
+            '<span class="lock"><svg width="1em" height="1em" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3" fill="#ffd93b" stroke="#7a4a00" stroke-width="1.6"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="#e8e8e8" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.7" fill="#7a4a00"/></svg></span>' +
+          '</span>' +
+          '<span class="meta"><span class="name">' + character.name + '</span>' +
+          '<span class="sub">' + (unlocked ? (selected ? 'Selected: ' : '') + character.description : 'Clear ' + requirement + ' to unlock') + '</span></span>';
+        b.addEventListener('click', function () {
+          if (!GG.save.chooseCharacter(character.id)) return;
+          GG.audio.play('check');
+          GG.ui.buildCharacters();
+        });
+        grid.appendChild(b);
+      });
+    },
+
     /* ---------- HUD ---------- */
     hudInit: function (g) {
       hudCache = {};
@@ -130,12 +157,14 @@
     clearToast: function () { if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; } $('hudToast').classList.remove('on'); },
 
     /* ---------- end screens ---------- */
-    fillVictory: function (g, newBest, hasNext) {
+    fillVictory: function (g, newBest, hasNext, unlockedCharacter) {
       $('vCoins').textContent = g.coins + '/' + g.totalCoins;
       $('vStarsN').textContent = g.stars + '/' + g.totalStars;
       $('vScore').textContent = g.score;
       $('vSub').textContent = g.def.name + ' cleared!';
       $('vBest').textContent = newBest ? 'New best score!' : 'Best: ' + GG.save.levelInfo(g.id).bestScore;
+      $('vUnlock').textContent = unlockedCharacter ? unlockedCharacter + ' unlocked for free! Visit Characters to select it.' : '';
+      $('vUnlock').style.display = unlockedCharacter ? '' : 'none';
       $('vNext').style.display = hasNext ? '' : 'none';
       var spans = $('vStars').children;
       for (var i = 0; i < spans.length; i++) { spans[i].className = ''; }

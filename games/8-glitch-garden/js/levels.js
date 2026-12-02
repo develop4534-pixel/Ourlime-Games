@@ -73,7 +73,7 @@
     var d = { id: 1, name: 'Sunny Garden', sub: 'A gentle first stroll', theme: 'day', w: 2780, spawn: { x: 60, y: 330 - 30 } };
     var b = new Builder(d);
     b.ground(0, 560, 330)
-     .ground(630, 470, 330).thorn(860, 330)
+     .ground(630, 470, 330).bug(700, 780, 312, 34).thorn(860, 330)
      .island(1170, 120, 290)
      .island(1350, 120, 250)
      .island(1530, 120, 290)
@@ -104,7 +104,7 @@
      .island(2500, 100, 200)
      .island(2690, 260, 260).check(2740, 260).thorn(2840, 260)
      .crumble(3030, 80, 300)
-     .ground(3190, 450, 330)
+     .ground(3190, 450, 330).bug(3260, 3360, 312, 44)
      .exit(3500, 330);
     b.autoCoins();
     b.star(930, 168).star(1680, 222).star(2550, 128);
@@ -113,7 +113,7 @@
 
   /* ---------------- 3. GLITCH WILDERNESS ---------------- */
   (function () {
-    var d = { id: 3, name: 'Glitch Wilderness', sub: 'Movers, bugs and thorns', theme: 'glitch', w: 4720, spawn: { x: 60, y: 340 - 30 } };
+    var d = { id: 3, name: 'Glitch Wilderness', sub: 'Glitch mites, movers and thorns', theme: 'glitch', w: 4720, spawn: { x: 60, y: 340 - 30 } };
     var b = new Builder(d);
     b.ground(0, 360, 340)
      .moverH(440, 600, 330, 80, 60)

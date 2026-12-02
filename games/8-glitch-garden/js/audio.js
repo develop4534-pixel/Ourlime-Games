@@ -100,6 +100,7 @@
           case 'click': tone('triangle', 520, t, 0.08, 0.5, null, 700); break;
           case 'jump': tone('square', 300, t, 0.16, 0.18, null, 720); break;
           case 'land': tone('sine', 140, t, 0.08, 0.35, null, 80); break;
+          case 'stomp': tone('square', 220, t, 0.12, 0.18, null, 90); tone('triangle', 660, t + 0.03, 0.12, 0.2, null, 440); break;
           case 'coin': tone('square', 988, t, 0.07, 0.16); tone('square', 1319, t + 0.07, 0.16, 0.16); break;
           case 'star': [784, 988, 1175, 1568].forEach(function (f, i) { tone('triangle', f, t + i * 0.07, 0.25, 0.4); }); break;
           case 'hurt': tone('sawtooth', 380, t, 0.35, 0.3, null, 70); break;

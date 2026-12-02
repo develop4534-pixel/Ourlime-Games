@@ -70,10 +70,10 @@ after(async () => {
   await server.close();
 });
 
-async function connectPlayer(index) {
+async function connectPlayer(index, character = index % 2) {
   const peer = new TestPeer(`ws://127.0.0.1:${address.port}/ws`);
   await peer.opened;
-  peer.send({ t: 'hello', n: [index, index], ch: index % 2, u: `${index}`.padStart(16, '0') });
+  peer.send({ t: 'hello', n: [index, index], ch: character, u: `${index}`.padStart(16, '0') });
   const welcome = await peer.waitFor('welcome');
   return { peer, welcome };
 }
@@ -84,58 +84,28 @@ test('health endpoint responds without creating a room', async () => {
   assert.deepEqual(await response.json(), { ok: true, service: 'doodle-duel-server' });
 });
 
-test('drawer scoring rejects drawings that are very different from the prompt', () => {
-  const goodCat = D.DOODLES.cat.map((points) => ({
-    c: '#1e6bff',
-    w: 20,
-    p: points.map(([x, y]) => [x * 10, y * 10])
+test('drawing accuracy scores a close outline higher than an unrelated straight line', () => {
+  const goodFish = D.DOODLES.fish.map((points, index) => ({
+    c: D.COLORS[index % D.COLORS.length],
+    p: points.map(([x, y]) => [x * 10 + 140, y * 10 + 110])
   }));
-  const wrongBox = [{
-    c: '#1e6bff',
-    w: 20,
-    p: [[200, 150], [800, 150], [800, 850], [200, 850], [200, 150]]
-  }];
-  const incompleteCat = [{
-    c: '#1e6bff',
-    w: 20,
-    p: [[500, 580], [500, 800]]
-  }];
-  const wrongMoon = [{
-    c: '#1e6bff',
-    w: 20,
-    p: [[140, 640], [180, 410], [260, 300], [410, 260], [570, 280], [620, 500], [650, 760], [650, 760]]
-  }];
-  const wrongCar = [{
-    c: '#1e6bff',
-    w: 20,
-    p: [[300, 500], [700, 500]]
-  }];
-  const goodCar = D.DOODLES.car.map((points) => ({
-    c: '#1e6bff',
-    w: 20,
-    p: points.map(([x, y]) => [x * 10, y * 10])
-  }));
+  const unrelatedLine = [{ c: D.COLORS[0], p: [[100, 500], [900, 500]] }];
+  const goodAccuracy = D.drawingQuality(goodFish, 'fish');
+  const lineAccuracy = D.drawingQuality(unrelatedLine, 'fish');
 
-  const goodQuality = D.drawingQuality(goodCat, 'cat');
-  const wrongQuality = D.drawingQuality(wrongBox, 'cat');
-  const incompleteQuality = D.drawingQuality(incompleteCat, 'cat');
-  const goodMoonQuality = D.drawingQuality(D.DOODLES.moon.map((points) => ({
-    c: '#ffd23f',
-    w: 20,
-    p: points.map(([x, y]) => [x * 10, y * 10])
-  })), 'moon');
-  const wrongMoonQuality = D.drawingQuality(wrongMoon, 'moon');
-  const goodCarQuality = D.drawingQuality(goodCar, 'car');
-  const wrongCarQuality = D.drawingQuality(wrongCar, 'car');
-  assert.ok(goodQuality >= 0.88);
-  assert.ok(goodMoonQuality >= 0.88);
-  assert.ok(goodCarQuality >= 0.88);
-  assert.ok(wrongQuality < 0.88);
-  assert.ok(wrongMoonQuality < 0.88);
-  assert.ok(wrongCarQuality < 0.88);
-  assert.equal(incompleteQuality, 0);
-  assert.equal(D.scoreDraw({ strokes: 1, identified: true, colors: 1, recognizable: wrongQuality >= 0.88 }), 0);
-  assert.equal(D.scoreDraw({ strokes: 1, identified: true, colors: 1, recognizable: false }), 0);
+  assert.ok(goodAccuracy > 0.95);
+  assert.ok(lineAccuracy < D.CONFIG.DRAW_RECOGNITION_THRESHOLD);
+  assert.ok(D.scoreDraw({ strokes: 1, accuracy: goodAccuracy }) > D.scoreDraw({ strokes: 1, accuracy: lineAccuracy }));
+  assert.equal(D.drawingQuality([], 'fish'), 0);
+  assert.equal(D.scoreDraw({ strokes: 0, accuracy: 1, identified: true }), 0);
+});
+
+test('unlocked Limey characters are accepted in multiplayer profiles', async (t) => {
+  const player = await connectPlayer(8, 3);
+  t.after(() => player.peer.close());
+  player.peer.send({ t: 'create', rounds: 4, timer: 1 });
+  const room = await player.peer.waitFor('room', (message) => message.players.length === 1);
+  assert.equal(room.players[0].ch, 3);
 });
 
 test('two players can create a room, join, draw, guess, and finish a round', async (t) => {
@@ -188,7 +158,8 @@ test('two players can create a room, join, draw, guess, and finish a round', asy
     if (roundNumber === 0) {
       assert.ok(firstGuestEnd.s[guest.welcome.id] > 0);
       assert.equal(firstGuestEnd.d[guest.welcome.id], firstGuestEnd.s[guest.welcome.id]);
-      assert.equal(firstGuestEnd.d[host.welcome.id], 80);
+      assert.equal(firstGuestEnd.d[drawer.welcome.id], firstGuestEnd.drawing.completionPoints + firstGuestEnd.drawing.accuracyPoints + firstGuestEnd.drawing.clearPoints + firstGuestEnd.drawing.creativePoints);
+      assert.ok(firstGuestEnd.drawing.accuracy > 0.95);
     }
     if (roundNumber === 3) {
       assert.ok(hostEnd.s[host.welcome.id] > 0);

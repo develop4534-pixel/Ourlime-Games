@@ -304,10 +304,6 @@
         };
         Object.setPrototypeOf(WrappedSocket, NativeSocket);
         WrappedSocket.prototype = NativeSocket.prototype;
-        WrappedSocket.OPEN = NativeSocket.OPEN;
-        WrappedSocket.CLOSED = NativeSocket.CLOSED;
-        WrappedSocket.CLOSING = NativeSocket.CLOSING;
-        WrappedSocket.CONNECTING = NativeSocket.CONNECTING;
         window.WebSocket = WrappedSocket;
     };
 

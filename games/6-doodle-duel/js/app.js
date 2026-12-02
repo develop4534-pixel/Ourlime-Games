@@ -12,6 +12,8 @@
 
   /* ───────────────── storage (always failure-safe) ───────────────── */
   var KEY = 'doodleduel.save', SKEY = 'doodleduel.server';
+  var SKIN_UNLOCK_GAMES = [0, 2, 4, 6];
+  var SKIN_LABELS = ['skin_classic', 'skin_ember', 'skin_leaf', 'skin_cosmic'];
   function sget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function sset(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function sdel(k) { try { localStorage.removeItem(k); } catch (e) { } }
@@ -23,6 +25,7 @@
   }
   var raw = sget(KEY), firstRun = raw == null;
   var save = D.sanitizeSave(raw);
+  if (save.stats.games < SKIN_UNLOCK_GAMES[save.character]) save.character = 0;
   if (!save.uid) save.uid = randHex(16);
   if (firstRun && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) save.reducedMotion = true;
   function persist() { sset(KEY, JSON.stringify(save)); }
@@ -40,6 +43,8 @@
   var pad = null;
   function layout() {
     var w = window.innerWidth, h = window.innerHeight;
+    var vh = window.visualViewport ? window.visualViewport.height : h;
+    H.style.setProperty('--app-height', Math.round(vh) + 'px');
     var land = w / h > 1.25;
     var u = land ? Math.min(w / 150, h / 74) : Math.min(w / 100, h / 150);
     u = clamp(u, 2.4, 11);
@@ -165,10 +170,15 @@
   function renderProfileChip() { $('#profChip').innerHTML = headHTML(save.character) + '<span>' + nickText() + '</span>' + A.ui('gear', 'sm'); $('#profChip .ico').style.cssText = 'width:.6rem;height:.6rem;margin-left:auto'; }
   function renderAvatar() {
     var box = $('#avPick'); box.innerHTML = '';
-    [0, 1].forEach(function (k) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'av-card'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(save.character === k));
-      b.setAttribute('aria-label', k ? 'Red' : 'Blue'); b.innerHTML = A.char(k, save.character === k ? 'win' : 'idle');
-      b.addEventListener('click', function () { save.character = k; persist(); sfx('pick'); renderAvatar(); });
+    SKIN_UNLOCK_GAMES.forEach(function (requiredGames, k) {
+      var unlocked = save.stats.games >= requiredGames, label = t(SKIN_LABELS[k]);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'av-card' + (unlocked ? '' : ' locked'); b.disabled = !unlocked;
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(save.character === k));
+      b.setAttribute('aria-label', label + (unlocked ? '' : ', ' + t('skin_unlock', { games: requiredGames, done: save.stats.games })));
+      b.innerHTML = A.char(k, save.character === k ? 'win' : 'idle', { label: label }) +
+        '<span class="skin-label">' + label + '</span><span class="skin-progress">' +
+        (unlocked ? t('skin_available') : t('skin_unlock', { games: requiredGames, done: save.stats.games })) + '</span>';
+      b.addEventListener('click', function () { if (!unlocked) return; save.character = k; persist(); sfx('pick'); renderAvatar(); });
       box.appendChild(b);
     });
     $('#nickA').textContent = D.NICK_A[save.nickA]; $('#nickB').textContent = D.NICK_B[save.nickB];
@@ -358,9 +368,10 @@
     var chips = chip('+' + res.points, true, 'star');
     if (r.kind === 'guess' && res.result === 'correct') chips += chip(t('speed') + ' +' + (res.points - D.CONFIG.SCORE_CORRECT), false, 'bolt');
     if (r.kind === 'draw' && res.points > 0) {
-      chips += chip(t('drawn') + ' +' + D.CONFIG.SCORE_DRAW_COMPLETE, false, 'brush');
-      if (res.result === 'identified') chips += chip(t('clear') + ' +' + D.CONFIG.SCORE_DRAW_CLEAR, false, 'thumb');
-      if (S.drawColors >= 3) chips += chip(t('creative') + ' +' + D.CONFIG.SCORE_CREATIVE, false, 'heart');
+      chips += chip(t('drawn') + ' +' + res.completionPoints, false, 'brush');
+      chips += chip(t('accuracy') + ' ' + Math.round(res.accuracy * 100) + '% +' + res.accuracyPoints, false, 'eye');
+      if (res.clearPoints) chips += chip(t('clear') + ' +' + res.clearPoints, false, 'thumb');
+      if (res.creativePoints) chips += chip(t('creative') + ' +' + res.creativePoints, false, 'heart');
     }
     $('#resPts').innerHTML = chips; $('#resList').hidden = true;
     var last = s.isLast(); $('#btnNext').querySelector('.lbl').textContent = last ? t('results') : t('next');
@@ -617,7 +628,14 @@
     var mk = save.character;
     $('#resChars').innerHTML = A.char(mk, mine > 0 ? 'win' : 'sad') + A.char(mk ? 0 : 1, mine > 0 ? 'react' : 'win', { flip: true });
     $('#resAns').innerHTML = '<span class="pbox">' + A.promptIcon(ans) + '</span>';
-    $('#resPts').innerHTML = chip('+' + mine, true, 'star');
+    var points = chip('+' + mine, true, 'star');
+    if (M.rd && M.rd.you === 'draw' && m.drawing) {
+      points += chip(t('drawn') + ' +' + m.drawing.completionPoints, false, 'brush');
+      points += chip(t('accuracy') + ' ' + Math.round(m.drawing.accuracy * 100) + '% +' + m.drawing.accuracyPoints, false, 'eye');
+      if (m.drawing.clearPoints) points += chip(t('clear') + ' +' + m.drawing.clearPoints, false, 'thumb');
+      if (m.drawing.creativePoints) points += chip(t('creative') + ' +' + m.drawing.creativePoints, false, 'heart');
+    }
+    $('#resPts').innerHTML = points;
     var rows = M.room.players.slice().sort(function (a, b) { return (d[b.id] || 0) - (d[a.id] || 0); }).map(function (p) {
       return '<li><span class="nm">' + pName(p) + (p.id === M.me ? ' (' + t('you') + ')' : '') + '</span><span class="dl">+' + (d[p.id] || 0) + '</span></li>';
     }).join('');

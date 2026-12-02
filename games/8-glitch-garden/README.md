@@ -6,6 +6,7 @@ A 2D platform adventure (HTML5 Canvas + vanilla JavaScript, no dependencies, no 
 - Double-click `index.html`, or
 - `python3 -m http.server` in this folder and open http://localhost:8000, or
 - Open `glitch-garden-standalone.html` (everything bundled into one file; rebuild with `python3 tools/build_standalone.py`).
+- Run the focused game-rule tests with `node tests/game.test.js`.
 
 ## Controls
 | Action | Keyboard | Touch |
@@ -16,8 +17,9 @@ A 2D platform adventure (HTML5 Canvas + vanilla JavaScript, no dependencies, no 
 | Menus | Mouse, Tab, Arrow keys, Enter | tap |
 
 ## Screens
-Welcome, Main Menu (Play, Levels, How to Play, Settings, Credits), Level Select with locks, Gameplay + HUD, Pause, Victory, Game Over.
-Levels: Sunny Garden, Floating Islands, Glitch Wilderness (unlocked in order; progress saved in localStorage).
+Welcome, Main Menu (Play, Levels, Characters, How to Play, Settings, Credits), Level Select with locks, Gameplay + HUD, Pause, Victory, Game Over.
+Play as Limey, the white-and-blue garden robot, and unlock two free robot styles by completing Sunny Garden and Floating Islands. Stomp Glitch Mites from above to defeat them and earn points; side contact still hurts.
+Levels: Sunny Garden, Floating Islands, Glitch Wilderness (unlocked in order; progress and character choice are saved in localStorage). Multiplayer rooms are not included in this single-player release.
 
 ## Files
 - `index.html`, `css/style.css` – screens and the wood-and-vine UI kit
@@ -25,6 +27,6 @@ Levels: Sunny Garden, Floating Islands, Glitch Wilderness (unlocked in order; pr
 - `js/audio.js` – procedural music and sound effects (Web Audio)
 - `js/levels.js` – level data
 - `js/game.js` – physics, collisions, items, hazards, camera
-- `js/render.js` – responsive canvas rendering, parallax, robot, effects
+- `js/render.js` – responsive canvas rendering, parallax, Limey and enemy animation/effects
 - `js/ui.js`, `js/main.js` – screen manager, HUD, state machine, game loop
-- `assets/` – cover art in several sizes (cover, logo and robot crops)
+- `assets/` – Limey illustration, logo and legacy artwork

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 680">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#1685ee"/>
+      <stop offset=".62" stop-color="#8bdfff"/>
+      <stop offset="1" stop-color="#e4f8ff"/>
+    </linearGradient>
+    <linearGradient id="rind" x1=".15" y1=".08" x2=".85" y2=".92">
+      <stop stop-color="#f2ff79"/>
+      <stop offset=".32" stop-color="#d8f239"/>
+      <stop offset=".74" stop-color="#acd91d"/>
+      <stop offset="1" stop-color="#79ae1e"/>
+    </linearGradient>
+    <radialGradient id="gloss" cx=".28" cy=".2" r=".75">
+      <stop stop-color="#fff" stop-opacity=".85"/>
+      <stop offset=".22" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="soil" x2="0" y2="1">
+      <stop stop-color="#9a592a"/>
+      <stop offset="1" stop-color="#633813"/>
+    </linearGradient>
+    <filter id="soft-shadow" x="-35%" y="-35%" width="170%" height="180%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+  <rect width="520" height="680" fill="url(#sky)"/>
+  <circle cx="414" cy="106" r="44" fill="#fff5bd" opacity=".8"/>
+  <g fill="#fff" opacity=".82">
+    <path d="M32 152c0-15 12-27 27-27 8-20 38-20 46 0 15-3 29 8 29 23 0 13-11 23-25 23H57c-14 0-25-8-25-19z"/>
+    <path d="M352 238c0-11 9-20 20-20 6-15 29-15 35 0 11-2 22 6 22 17 0 10-8 17-19 17h-39c-11 0-19-6-19-14z"/>
+  </g>
+  <g opacity=".82">
+    <path d="M35 345l16 10 15 31 16-31 16-10 15 12 15 33 16-33 18-12 17 13 15 31 17-31 18-13 18 11 14 29 15-29 17-11 18 14 13 29 15-29 16-14 18 12 12 27 12-27 18-12 17 13 12 26 12-26 19-13 16 11 14 29 12-29 17-11 15 12v48H35z" fill="#439986"/>
+    <path d="M0 426l18 11 15 30 16-30 20-11 17 12 17 31 15-31 20-12 17 14 17 31 16-31 18-14 18 12 14 29 15-29 20-12 18 14 14 29 16-29 16-14 20 13 13 26 14-26 20-13 20 14 14 28 13-28 18-14 18 13 13 29 16-29 18-13 14 11v70H0z" fill="#31944e"/>
+  </g>
+  <g opacity=".85">
+    <path d="M45 301h100l-9 20H54z" fill="#97572d"/>
+    <path d="M53 294h85l-6 12H59z" fill="#61cf53"/>
+    <path d="M366 348h120l-11 22h-99z" fill="#97572d"/>
+    <path d="M376 340h100l-8 13h-86z" fill="#61cf53"/>
+  </g>
+  <ellipse cx="260" cy="556" rx="117" ry="25" fill="#143d38" opacity=".24" filter="url(#soft-shadow)"/>
+  <path d="M50 534q20-22 44-7 24-24 49-6 24-19 49-2 25-18 50 0 24-20 49 0 25-18 49 1 24-18 49 3 26-13 43 12 21-1 35 21l-23 59H70z"
+    fill="#43a83b" stroke="#246b2c" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M62 563h396l-27 91H89z" fill="url(#soil)" stroke="#4b2a12" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M56 540q18-15 38-3 22-20 45-3 23-18 47-2 24-17 47 0 23-18 47 0 25-17 48 1 24-17 48 2 23-12 41 9v20H56z"
+    fill="#5ed448" stroke="#246b2c" stroke-width="7" stroke-linejoin="round"/>
+  <g fill="#b87942" opacity=".82">
+    <path d="M107 587h62v29h-62zM194 580h72v35h-72zM287 589h64v28h-64zM370 580h54v33h-54z"/>
+    <path d="M89 631h66v22H89zM178 626h60v27h-60zM266 633h77v20h-77zM362 625h73v28h-73z"/>
+  </g>
+  <g stroke="#4b2a12" stroke-width="4" opacity=".6">
+    <path d="M171 587v29m95-36v35m85-26v28m-196 13v22m111-27v27m96-28v28"/>
+  </g>
+
+  <g transform="translate(260 0)" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="0" cy="520" rx="88" ry="14" fill="#153d27" opacity=".25" stroke="none"/>
+
+    <!-- A small leaf and stem make the fruit silhouette unmistakably citrus. -->
+    <path d="M0 192q-6-25 1-43" fill="none" stroke="#477c21" stroke-width="10"/>
+    <path d="M1 158q-24-45-59-29 12 35 56 39" fill="#438d2d" stroke="#326b22" stroke-width="6"/>
+    <path d="M2 157q36-55 70-34-11 39-66 44" fill="#70bb39" stroke="#326b22" stroke-width="6"/>
+    <path d="M-45 133q27 15 42 32m61-34q-24 15-58 35" fill="none" stroke="#a9df69" stroke-width="4"/>
+    <path d="M-107 358q-18 7-29 19m223-19q18 7 29 19" fill="none" stroke="#719d1b" stroke-width="14"/>
+
+    <!-- The pointed ends and plump middle give Limey a lemon shape. -->
+    <path d="M0 179q-24 15-61 19-66 7-92 82-33 96 10 164 37 59 143 112 106-53 143-112 43-68 10-164-26-75-92-82-37-4-61-19z"
+      fill="url(#rind)" stroke="#719d1b" stroke-width="8"/>
+    <path d="M0 180q-23 13-57 18-63 7-86 78-31 91 11 159 36 57 132 105 96-48 132-105 42-68 11-159-23-71-86-78-34-5-57-18z"
+      fill="url(#gloss)" stroke="none"/>
+
+    <path d="M-96 277q-20 42-4 78" fill="none" stroke="#fff9ba" stroke-width="10" opacity=".42"/>
+    <path d="M-80 248q8-16 23-22" fill="none" stroke="#fff" stroke-width="6" opacity=".5"/>
+
+    <!-- Little leaf-like hands and feet keep the mascot playful and simple. -->
+    <path d="M-128 350q-29 5-35 34 27 9 45-16M128 350q29 5 35 34-27 9-45-16"
+      fill="#70bb39" stroke="#477c21" stroke-width="7"/>
+    <path d="M-42 510q-17 18-11 38 14 15 43 7l2-22q-19 1-34-23M42 510q17 18 11 38-14 15-43 7l-2-22q19 1 34-23"
+      fill="#75b93a" stroke="#477c21" stroke-width="7"/>
+    <path d="M-34 546l8 3m51-3l-8 3" fill="none" stroke="#c7ed75" stroke-width="4"/>
+
+    <!-- Friendly face with a relaxed smile. -->
+    <path d="M-79 293q19-15 39-3m80 0q20-12 39 3" fill="none" stroke="#527622" stroke-width="8"/>
+    <ellipse cx="-58" cy="323" rx="21" ry="27" fill="#fff" stroke="#6b8c2c" stroke-width="3"/>
+    <ellipse cx="58" cy="323" rx="21" ry="27" fill="#fff" stroke="#6b8c2c" stroke-width="3"/>
+    <ellipse cx="-53" cy="327" rx="10" ry="16" fill="#263927"/>
+    <ellipse cx="63" cy="327" rx="10" ry="16" fill="#263927"/>
+    <circle cx="-58" cy="319" r="5" fill="#fff"/>
+    <circle cx="58" cy="319" r="5" fill="#fff"/>
+    <path d="M-24 367q24 22 48 0" fill="none" stroke="#4a7020" stroke-width="7"/>
+    <path d="M-13 371q13 10 26 0" fill="none" stroke="#f6ffb1" stroke-width="3"/>
+  </g>
+
+  <g>
+    <path d="M106 493v-26" stroke="#367f31" stroke-width="5" stroke-linecap="round"/>
+    <path d="M106 476q-23-23-32-7 8 18 32 12m0-14q17-26 28-12-5 17-28 20" fill="#40bf4c" stroke="#246b2c" stroke-width="4"/>
+    <circle cx="106" cy="463" r="7" fill="#ffd93b" stroke="#a86100" stroke-width="3"/>
+    <path d="M423 493v-22" stroke="#367f31" stroke-width="5" stroke-linecap="round"/>
+    <path d="M423 479q-20-18-27-5 7 15 27 10m0-9q15-22 24-9-4 15-23 17" fill="#40bf4c" stroke="#246b2c" stroke-width="4"/>
+    <circle cx="423" cy="469" r="6" fill="#ff4f9a" stroke="#8a1a52" stroke-width="3"/>
+  </g>
+</svg>

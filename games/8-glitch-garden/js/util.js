@@ -10,9 +10,16 @@
 
   /* ---------------- Save / progression ---------------- */
   var KEY = 'glitchGarden.save.v1';
+  var CHARACTERS = [
+    { id: 0, name: 'Limey Classic', description: 'The original white-and-blue robot with a leafy sprout.', unlockLevel: 0, body: '#f2f7fb', bodyLight: '#ffffff', shadow: '#8297aa', outline: '#344e65', panel: '#197bd0', panelLight: '#50d8ff', visor: '#10243a', eye: '#42f3ff', leaf: '#398d2b', leafLight: '#7acb4b', glow: '#dff7ff' },
+    { id: 1, name: 'Sunshine Limey', description: 'A sunny gold-and-white robot with its green sprout.', unlockLevel: 1, body: '#fff0d0', bodyLight: '#fffdf4', shadow: '#c29452', outline: '#765222', panel: '#dd972c', panelLight: '#ffe27b', visor: '#302719', eye: '#ffe16b', leaf: '#438e32', leafLight: '#86ce4c', glow: '#fff2c2' },
+    { id: 2, name: 'Glitch Limey', description: 'A teal-glowing robot from the floating isles.', unlockLevel: 2, body: '#d8f6f2', bodyLight: '#f5fffd', shadow: '#5d9fa1', outline: '#315b6c', panel: '#2088b7', panelLight: '#70fff1', visor: '#10243a', eye: '#a6fff1', leaf: '#398d2b', leafLight: '#69bd48', glow: '#b6fff0' }
+  ];
+  GG.characters = CHARACTERS;
   var DEFAULTS = function () {
     return {
       v: 1,
+      character: 0,
       levels: {}, // id -> {done, bestScore, bestStars, bestCoins}
       settings: { music: 70, sfx: 80, mute: false, touch: null, reduce: false }
     };
@@ -45,6 +52,9 @@
         };
       }
     }
+    var character = num(raw.character, 0, CHARACTERS.length - 1, 0);
+    var unlockLevel = CHARACTERS[character].unlockLevel;
+    out.character = !unlockLevel || (out.levels[unlockLevel] && out.levels[unlockLevel].done) ? character : 0;
     return out;
   }
   GG.save = {
@@ -69,6 +79,19 @@
       if (id <= 1) return true;
       var prev = data.levels[id - 1];
       return !!(prev && prev.done);
+    },
+    isCharacterUnlocked: function (id) {
+      id = Number(id);
+      if (!Number.isInteger(id) || id < 0 || id >= CHARACTERS.length) return false;
+      var required = CHARACTERS[id].unlockLevel;
+      return !required || !!(data.levels[required] && data.levels[required].done);
+    },
+    chooseCharacter: function (id) {
+      id = Number(id);
+      if (!GG.save.isCharacterUnlocked(id)) return false;
+      data.character = id;
+      GG.save.write();
+      return true;
     },
     levelInfo: function (id) { return data.levels[id] || { done: false, bestScore: 0, bestStars: 0, bestCoins: 0 }; },
     complete: function (id, score, stars, coins) {

@@ -20,7 +20,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1e5b; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+html, body { margin: 0; height: 100%; height: 100dvh; overflow: hidden; background: #0b1e5b; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 body {
   font-family: "Arial Rounded MT Bold", "Trebuchet MS", system-ui, "Segoe UI", Roboto, Arial, sans-serif;
   font-weight: 800; color: var(--cream); font-size: .42rem; line-height: 1.15;
@@ -53,7 +53,7 @@ body.grass #grass { opacity: 1; }
 body.scene-logo #bg { filter: brightness(.28) saturate(.7); }
 
 /* ───────── layout shell ───────── */
-#app { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center;
+#app { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; height: var(--app-height, 100dvh); z-index: 1; display: grid; place-items: center;
   padding: max(.35rem, env(safe-area-inset-top)) max(.35rem, env(safe-area-inset-right)) max(.35rem, env(safe-area-inset-bottom)) max(.35rem, env(safe-area-inset-left)); }
 .screen { width: 100%; height: 100%; max-width: 10rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7rem; min-height: 0; }
 .screen:not([hidden]) { animation: screenIn .28s ease-out; }
@@ -380,11 +380,15 @@ body.land .prompt-card .pbox { width: 1.6rem; height: 1.6rem; }
 .slot.ready .st { background: #1fa84a; } .slot.off { opacity: .45; }
 .slot .crown { position: absolute; top: -.35rem; right: .2rem; width: .65rem; height: .65rem; color: var(--gold); filter: drop-shadow(0 .03rem 0 #000); }
 .slot.me { box-shadow: 0 0 0 .05rem var(--cyan); }
-.avatar { display: flex; flex-direction: column; gap: .5rem; align-items: center; }
-.av-pick { display: flex; gap: .5rem; justify-content: center; width: 100%; }
-.av-card { width: 3.6rem; padding: .2rem .2rem .3rem; border-radius: .6rem; background: rgba(40,18,6,.55); border: .05rem solid rgba(255,225,170,.4); }
+.avatar { display: flex; flex-direction: column; gap: .18rem; align-items: center; }
+.av-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem; justify-content: center; width: 100%; max-width: 7rem; }
+.av-card { width: auto; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .06rem; padding: .12rem; border-radius: .6rem; background: rgba(40,18,6,.55); border: .05rem solid rgba(255,225,170,.4); }
+.av-card .char { width: 1rem; }
 .av-card[aria-checked="true"] { border-color: var(--gold); box-shadow: 0 0 0 .06rem var(--gold), 0 0 .6rem rgba(255,210,63,.6); background: rgba(70,40,10,.7); }
-.nick { display: flex; flex-direction: column; gap: .3rem; width: 100%; }
+.av-card.locked { opacity: .58; }
+.skin-label { font-size: calc(.31rem * var(--ts)); text-transform: uppercase; }
+.skin-progress { min-height: .3rem; font-size: calc(.22rem * var(--ts)); line-height: 1.1; text-align: center; }
+.nick { display: flex; flex-direction: column; gap: .18rem; width: 100%; }
 .nick-row { display: flex; align-items: center; gap: .4rem; justify-content: space-between; }
 .nick-row b { flex: 1; text-align: center; font-size: calc(.5rem * var(--ts)); text-transform: uppercase; text-shadow: 0 .04rem 0 #000; }
 .report { display: flex; flex-direction: column; gap: .4rem; }
@@ -433,6 +437,41 @@ html.hc .sign-body.scroll { font-weight: 800; }
 /* short screens: tighten vertical rhythm so nothing is unreachable */
 @media (max-height: 520px) { .screen { gap: .4rem; } .sign { padding-top: 1rem; } }
 @media (prefers-reduced-motion: reduce) { html:not(.motion) .fl { display: none; } }
+
+@media (orientation: portrait) and (max-width: 700px) {
+  #app {
+    padding: max(.18rem, env(safe-area-inset-top)) max(.18rem, env(safe-area-inset-right)) max(.18rem, env(safe-area-inset-bottom)) max(.18rem, env(safe-area-inset-left));
+  }
+  .screen.game:not([hidden]) { gap: .16rem; }
+  .screen.game .hud { min-height: 1.2rem; }
+  .screen.game .hud .sq.sm { width: 1.05rem; height: 1.05rem; }
+  .screen.game .hud .score { padding: .1rem .35rem; font-size: .48rem; }
+  .screen.game .timer { min-height: .55rem; }
+  .screen.game .controls { gap: .18rem; }
+  .screen.game .tools { gap: .18rem; }
+  .screen.game .palette { gap: .12rem; }
+  .screen.game .sw { height: .82rem; }
+  .screen.game .tool-row { gap: .18rem; }
+  .screen.game .tool-right .sq { width: 1.05rem; height: 1.05rem; }
+  .screen.game .tool-right .sq.go { width: 1.35rem; height: 1.05rem; }
+  .screen.game .prompt-card { padding: .12rem .35rem; }
+  .screen.game .prompt-card .pbox { width: 1.45rem; height: 1.45rem; }
+  .screen.game .choices { gap: .25rem; }
+  .screen.game .choice { min-height: 1.8rem; }
+  .screen.game .reacts .sq { width: 1rem; height: 1rem; }
+}
+
+#o-result #btnNext {
+  white-space: nowrap;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+#o-result #btnNext .lbl {
+  white-space: nowrap;
+  overflow: visible;
+  text-align: center;
+}
 
 .stage-cover > div { display: flex; flex-direction: column; align-items: center; gap: .25rem; text-transform: uppercase; text-shadow: 0 .05rem 0 #000; font-size: .62rem; animation: pop .45s both; }
 .stage-cover .pic-wrap { display: block; width: 2.6rem; height: 2.6rem; padding: .25rem; background: #fff; border-radius: .6rem; border: .05rem solid var(--line); box-shadow: 0 .08rem 0 var(--line); }
@@ -487,7 +526,8 @@ body.land #o-result .res-ans, body.land #o-result .res-pts, body.land #o-result 
 body.land #o-result .res-ans .pbox { width: 1.5rem; height: 1.5rem; }
 body.land #o-result .res-list { max-height: 3.4rem; }
 body.land #o-result .row-btns { width: auto; flex: none; }
-body.land #o-result .wbtn.big { width: 3rem; min-width: 0; padding: .2rem .3rem; font-size: calc(.42rem * var(--ts)); }
+body.land #o-result .wbtn.big { width: 4.2rem; min-width: 0; padding: .2rem .35rem; font-size: calc(.42rem * var(--ts)); white-space: nowrap; }
+body.land #o-result .wbtn.big .lbl { white-space: nowrap; overflow: visible; text-align: center; }
 html.big body.land #s-settings .wbtn { font-size: calc(.3rem * var(--ts)); }
 html.big body.land #s-avatar .nick b { font-size: calc(.27rem * var(--ts)); }
 html.big body.land #s-avatar .sign { padding-top: 1.35rem; }

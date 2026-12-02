@@ -32,6 +32,7 @@
     this.time = 0;
     this.state = 'playing'; // playing | won | lost
     this.score = 0; this.coins = 0; this.stars = 0;
+    this.character = GG.save.data.character || 0;
     this.health = P.MAX_HEALTH;
     this.invuln = 0;
     this.deathTimer = 0;
@@ -49,7 +50,7 @@
     for (i = 0; i < d.coins.length; i++) this.items.push({ kind: 'coin', x: d.coins[i].x, y: d.coins[i].y, r: 11, got: false, phase: i * 0.7 });
     for (i = 0; i < d.stars.length; i++) this.items.push({ kind: 'star', x: d.stars[i].x, y: d.stars[i].y, r: 15, got: false, phase: i * 1.3 });
     this.hazards = d.hazards.map(function (h) { return { x: h.x, y: h.y, w: h.w, h: h.h, t: h.t }; });
-    this.bugs = d.bugs.map(function (b) { return { x: b.ax, y: b.y, w: b.w, h: b.h, ax: b.ax, bx: b.bx, speed: b.speed, dir: 1, t: 'bug', bob: 0 }; });
+    this.bugs = d.bugs.map(function (b) { return { x: b.ax, y: b.y, w: b.w, h: b.h, ax: b.ax, bx: b.bx, speed: b.speed, dir: 1, t: 'bug', bob: 0, alive: true }; });
     this.checks = d.checks.map(function (c) { return { x: c.x, y: c.y, on: false }; });
     this.exit = { x: d.exit.x, y: d.exit.y, w: d.exit.w, h: d.exit.h };
     this.totalStars = d.stars.length;
@@ -167,7 +168,7 @@
     if (p.x + p.w > this.def.w) { p.x = this.def.w - p.w; p.vx = 0; }
 
     /* --- move Y & collide --- */
-    var wasG = p.grounded;
+    var wasG = p.grounded, previousBottom = p.y + p.h, fallingVelocity = p.vy;
     p.grounded = false; p.ground = null;
     p.y += p.vy * dt;
     for (i = 0; i < solids.length; i++) {
@@ -193,7 +194,7 @@
       p.ground.state = 'shaking'; p.ground.timer = 0.5; this.emit('sfx', 'crumble');
     }
     p.squash *= Math.pow(0.0005, dt);
-    p.anim += dt * (p.grounded ? Math.abs(p.vx) / 18 : 6);
+    p.anim += dt * (p.grounded ? Math.abs(p.vx) / 15 : 6);
 
     /* --- items --- */
     var hb = { x: p.x - 3, y: p.y - 3, w: p.w + 6, h: p.h + 6 };
@@ -225,18 +226,28 @@
       }
     }
 
-    /* --- hazards --- */
+    /* --- hazards and enemies --- */
+    var body = { x: p.x + 3, y: p.y + 3, w: p.w - 6, h: p.h - 5 };
     if (this.invuln <= 0) {
-      var body = { x: p.x + 3, y: p.y + 3, w: p.w - 6, h: p.h - 5 };
       for (i = 0; i < this.hazards.length; i++) {
         s = this.hazards[i];
         if (overlap(body, { x: s.x + 3, y: s.y + 4, w: s.w - 6, h: s.h - 4 })) { this.hurt(s.x + s.w / 2); break; }
       }
-      if (this.invuln <= 0) {
-        for (i = 0; i < this.bugs.length; i++) {
-          s = this.bugs[i];
-          if (overlap(body, { x: s.x + 2, y: s.y + 2, w: s.w - 4, h: s.h - 4 })) { this.hurt(s.x + s.w / 2); break; }
+    }
+    if (this.state === 'playing') {
+      for (i = 0; i < this.bugs.length; i++) {
+        s = this.bugs[i];
+        if (!s.alive || !overlap(body, { x: s.x + 2, y: s.y + 2, w: s.w - 4, h: s.h - 4 })) continue;
+        if (fallingVelocity > 0 && previousBottom <= s.y + Math.min(10, s.h * 0.6) && p.y + p.h >= s.y + 2) {
+          s.alive = false;
+          this.score += 100;
+          p.vy = -P.JUMP * 0.55; p.grounded = false; p.ground = null; p.squash = -0.18;
+          this.burst(s.x + s.w / 2, s.y + s.h / 2, 14, '#b05cff', 170, 0.65);
+          this.emit('sfx', 'stomp'); this.emit('stomp');
+        } else if (this.invuln <= 0) {
+          this.hurt(s.x + s.w / 2);
         }
+        break;
       }
     }
 
@@ -331,6 +342,7 @@
   Game.prototype.updateBugs = function (dt) {
     for (var i = 0; i < this.bugs.length; i++) {
       var b = this.bugs[i];
+      if (!b.alive) continue;
       b.x += b.dir * b.speed * dt;
       if (b.x <= b.ax) { b.x = b.ax; b.dir = 1; }
       else if (b.x >= b.bx) { b.x = b.bx; b.dir = -1; }

@@ -55,6 +55,33 @@ h1{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;font-size:clamp
 .btn.sm{display:inline-block;width:auto;margin:0;padding:8px 16px;font-size:14px}
 .help{font-size:15px;line-height:1.5;margin:0 0 6px;color:#f5e6cf}
 .rank{font-size:14px;color:#ffe9b8;text-align:center;margin:0 0 4px}
+.brandline{margin:0;color:#b9f5a1;font-size:12px;font-weight:900;letter-spacing:1.4px;text-align:center;text-transform:uppercase}
+.character-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.character-grid .btn{min-height:56px;margin:0;padding:8px 6px;font-size:12px;letter-spacing:.3px}
+.volume-control{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;margin:12px 2px 6px;font-size:14px;font-weight:700}
+.volume-control input{grid-column:1/-1;width:100%;accent-color:var(--cyan);touch-action:auto}
+.feature-note{margin:10px 0 0;color:#d9e8d2;font-size:12px;line-height:1.5;text-align:center}
+.progress-note{margin:8px 0 0;color:#ffe9b8;font-size:12px;line-height:1.4;text-align:center}
+.room-form{display:grid;gap:8px;margin:12px 0;text-align:left}
+.room-form label{font-size:13px;font-weight:900;color:#fff4da}
+.room-form input{width:100%;min-width:0;padding:10px;border:2px solid #33190a;border-radius:8px;background:#fff2d6;color:#241204;font:700 14px 'Exo 2',sans-serif}
+.room-form .btn{margin:0}
+.room-form .row{display:flex;gap:8px}
+.room-form .row input{flex:1}
+.room-status{min-height:1.4em;color:#ffe9b8;font-size:14px;line-height:1.4}
+.room-code{font-family:Bungee,sans-serif;font-size:26px;letter-spacing:4px;color:var(--cyan);text-align:center}
+.room-players{display:grid;gap:6px;margin:12px 0}
+.room-player{padding:8px;border:1px solid #e0a46c;border-radius:8px;color:#fff4da;text-align:left}
+.chat-panel{width:var(--bw);padding:10px;border:2px solid #4a2a0d;border-radius:10px;background:#21133c}
+.chat-panel[hidden]{display:none}
+.chat-title{margin:0 0 6px;color:var(--cyan);font-size:13px;font-weight:900;text-transform:uppercase}
+#chatMessages{display:flex;max-height:120px;min-height:48px;flex-direction:column;gap:4px;overflow-y:auto;padding:6px;border-radius:6px;background:#06041a}
+.chat-message{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.chat-message b{color:#b9f5a1}
+.chat-form{display:flex;gap:6px;margin-top:8px}
+.chat-form input{flex:1;min-width:0;padding:9px;border:2px solid #33190a;border-radius:8px;background:#fff2d6;color:#241204;font:600 14px 'Exo 2',sans-serif}
+.chat-form .btn{width:auto;margin:0;padding:7px 10px;font-size:12px}
+.chat-note{margin:6px 0 0;color:#d9e8d2;font-size:11px;line-height:1.4}
 
 #hud{width:var(--bw);display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
 .pl{background:linear-gradient(#8f5a2a,#5b3514);border:3px solid var(--wood2);border-radius:10px;padding:5px 6px;text-align:center;box-shadow:inset 0 0 0 2px #c4864a}
@@ -70,8 +97,14 @@ h1{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;font-size:clamp
 .t.x{box-shadow:inset 0 0 0 3px var(--cyan),0 0 14px var(--cyan);animation:exit-pulse 2.4s ease-in-out infinite}
 @keyframes exit-pulse{50%{box-shadow:inset 0 0 0 3px var(--cyan),0 0 24px rgba(39,227,255,.9)}}
 .t.hi{box-shadow:inset 0 0 0 3px var(--sun)}
-.tok{width:70%;height:70%;border-radius:50%;display:block;
+.tok{width:70%;height:70%;border:2px solid #172b50;border-radius:50%;display:block;position:relative;
   background:radial-gradient(circle at 35% 30%,#fff,var(--c) 40%,var(--d) 100%);box-shadow:0 0 12px var(--c),0 4px 0 #0007}
+.tok::before{content:"";position:absolute;width:34%;height:28%;left:33%;top:-23%;border:1px solid #28562b;border-radius:2px 100% 0 100%;
+  background:var(--leaf);transform:rotate(-28deg)}
+.tok::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(circle at 34% 48%,#11172f 0 8%,transparent 9%),radial-gradient(circle at 66% 48%,#11172f 0 8%,transparent 9%)}
+.tok-eyes{position:absolute;width:18%;height:8%;left:41%;top:70%;border-radius:50%;background:var(--trim)}
+.tok-mark{position:absolute;z-index:1;top:-18%;right:-20%;color:var(--trim);font-size:clamp(7px,2vw,11px);font-style:normal;line-height:1}
 .spk{width:28%;height:28%;border-radius:50%;display:block;background:#fff6b8;
   box-shadow:0 0 8px var(--gold),0 0 16px var(--sun);animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(.7);opacity:.6}}
@@ -90,7 +123,7 @@ h1{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;font-size:clamp
 
 .modal{position:fixed;inset:0;background:#05031acc;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 .modal.on{display:flex}
-.modal .panel{max-width:380px;text-align:center}
+.modal .panel{max-width:380px;max-height:min(90dvh,680px);overflow-y:auto;text-align:center;overscroll-behavior:contain}
 .modal .ribbon{display:inline-block;margin:-28px 0 10px}
 </style>
 </head>
@@ -100,12 +133,65 @@ h1{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;font-size:clamp
   <section id="menu" class="screen on">
     <h1>RIFT<br>FLIP</h1>
     <p class="tag">FLIP. JUMP. SURVIVE.</p>
+    <p class="brandline">Ourlime presents · Featuring Limey</p>
     <div class="ribbon">Main Menu</div>
     <div class="panel">
       <p class="rank" id="rank"></p>
-      <button class="btn" id="playBtn">Play 1v1 on this screen</button>
-      <button class="btn" id="skinBtn">Token skin</button>
+      <div class="character-grid" aria-label="Choose Limey characters">
+        <button class="btn" id="blueCharacterBtn" type="button" aria-label="Change Blue player's Limey"></button>
+        <button class="btn" id="redCharacterBtn" type="button" aria-label="Change Red player's Limey"></button>
+      </div>
+      <label class="volume-control" for="volumeSlider">
+        <span>Game volume</span><output id="volumeValue" for="volumeSlider">45%</output>
+        <input id="volumeSlider" type="range" min="0" max="100" step="5" value="45">
+      </label>
+      <p class="progress-note" id="progressNote" aria-live="polite"></p>
+      <button class="btn" id="playBtn">Play local 1v1</button>
+      <button class="btn" id="onlineBtn" type="button">Play online 1v1</button>
       <button class="btn" id="howBtn">How to play</button>
+      <p class="feature-note">Free to play · No purchases. Optional voice chat is available when a room is connected.</p>
+    </div>
+  </section>
+
+  <section id="online" class="screen">
+    <h1>RIFT<br>FLIP</h1>
+    <p class="brandline">Ourlime presents · Online 1v1</p>
+    <div class="ribbon">Play together</div>
+    <div class="panel">
+      <p class="help">Create a private room and share its link, or enter a friend's six-character code. Both players need the same room server.</p>
+      <div class="room-form">
+        <label for="roomServerInput">Public WebSocket server</label>
+        <input id="roomServerInput" type="url" inputmode="url" autocomplete="url" placeholder="wss://your-server.onrender.com/ws">
+        <small>Enter the URL of the deployed Rift Flip server. Online rooms are unavailable until a server is configured.</small>
+        <label for="playerName">Your name</label>
+        <input id="playerName" type="text" maxlength="20" autocomplete="nickname" value="Player">
+        <button class="btn" id="createRoomBtn" type="button">Create room</button>
+        <label for="roomCodeInput">Room code</label>
+        <div class="row">
+          <input id="roomCodeInput" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="ABC234">
+          <button class="btn" id="joinRoomBtn" type="button">Join</button>
+        </div>
+      </div>
+      <p class="room-status" id="onlineSetupStatus" role="status" aria-live="polite"></p>
+      <button class="btn sm" id="onlineBackBtn" type="button">Back</button>
+    </div>
+  </section>
+
+  <section id="room" class="screen">
+    <h1>RIFT<br>FLIP</h1>
+    <p class="brandline">Private room · 2 players</p>
+    <div class="ribbon">Room lobby</div>
+    <div class="panel">
+      <p class="room-status" id="roomStatus" role="status" aria-live="polite">Waiting for the other player…</p>
+      <p class="room-code" id="roomCodeDisplay"></p>
+      <div class="room-players" id="roomPlayers" aria-live="polite"></div>
+      <div class="room-form">
+        <label for="roomInvite">Invite link</label>
+        <input id="roomInvite" type="text" readonly aria-label="Room invitation link">
+        <button class="btn" id="copyInviteBtn" type="button">Copy invite link</button>
+      </div>
+      <button class="btn" id="startOnlineBtn" type="button" disabled>Start match</button>
+      <button class="btn" id="leaveRoomBtn" type="button">Leave room</button>
     </div>
   </section>
 
@@ -120,6 +206,15 @@ h1{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;font-size:clamp
     <div class="pvlabel" id="flipInfo"></div>
     <div id="prev" aria-label="Partial preview of next layout"></div>
     <div class="log" id="log" aria-live="polite"></div>
+    <section class="chat-panel" id="chatPanel" aria-label="Room chat" hidden>
+      <p class="chat-title">Room chat</p>
+      <div id="chatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <form class="chat-form" id="chatForm">
+        <input id="chatInput" type="text" maxlength="180" autocomplete="off" placeholder="Message your opponent" aria-label="Chat message">
+        <button class="btn" type="submit">Send</button>
+      </form>
+      <p class="chat-note">Chat is only visible to this room. Don’t share personal information.</p>
+    </section>
     <div id="pad">
       <button class="btn" id="up" data-d="-1,0" aria-label="Up">▲</button>
       <button class="btn" id="lf" data-d="0,-1" aria-label="Left">◀</button>
@@ -147,30 +242,55 @@ h1{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;font-size:clamp
 <div class="modal" id="how">
   <div class="panel">
     <div class="ribbon">How to play</div>
-    <p class="help">Move one step per turn. Collect three sparks, then step onto the cyan exit to escape. Sparks are shared and a new one appears after each pickup, so either player can reach three.</p>
-    <p class="help">The board flips every three rounds between two layouts. A token standing on a void when the board flips falls back to its start and loses its next turn.</p>
-    <p class="help">The top strip previews only the first three rows of the next layout.</p>
-    <p class="help">A match lasts 90 seconds. If time runs out, the player with more sparks wins; a tie goes to the player with the shortest legal path to the exit. If both are tied, the match is a draw. Clean Flip badge: finish without falling.</p>
+    <p class="help"><b>Two players, one device.</b> Take turns moving one tile. Blue goes first. Collect three sparks, then reach the cyan exit to win. A collected spark is replaced elsewhere on the board.</p>
+    <p class="help"><b>Watch the rift.</b> The board changes layout every three rounds. If your Limey is on a void when it flips, it returns to its starting tile and misses its next turn. The strip above the board previews the next layout's top three rows.</p>
+    <p class="help"><b>Desktop:</b> use the arrow keys or WASD; you can also click an adjacent tile. <b>Touchscreen:</b> use the arrow buttons, tap an adjacent tile, or swipe on the board.</p>
+    <p class="help"><b>Match rules:</b> the game lasts 90 seconds. If time runs out, the player with more sparks wins; a tie is decided by the shortest legal route to the exit. If still tied, the match is a draw. Win without falling to earn the Clean Flip badge.</p>
+    <p class="help"><b>Online:</b> create a room and share its invite link. The host starts the match; take turns with the other player. Use the in-game chat or turn on voice chat if you both want to speak.</p>
     <button class="btn" id="howClose">Got it</button>
   </div>
 </div>
 
+<script src="network.js"></script>
 <script>
 const LAY=[
   ["#######","#.#.#.#","#######","#.#.#.#","#######","#.#.#.#","#######"],
   ["#######","##.#.##","#.###.#","#.....#","#.###.#","##.#.##","#######"]
 ];
 const START=[[0,0],[0,6]], EXIT=[6,6], FLIP=3, MATCH=90, NEED=3, NAME=["Blue","Red"];
-const SKINS=[
-  {n:"Cyan Rift",c:"#27e3ff",d:"#0a4fa8"},
-  {n:"Sunset",c:"#ffb347",d:"#c4420e"},
-  {n:"Violet Drift",c:"#d88bff",d:"#4b1a9a"}
+const PROFILE_KEY="riftFlipProfile";
+const CHARACTERS=[
+  {n:"Classic Limey",c:"#9be843",d:"#4c9d22",leaf:"#c8fa75",trim:"#fff77c",mark:"✦",unlockWins:0},
+  {n:"Tide Limey",c:"#35d9ff",d:"#087da9",leaf:"#90f3c3",trim:"#efffff",mark:"≈",unlockWins:0},
+  {n:"Solar Limey",c:"#ffd347",d:"#e8781e",leaf:"#fff17a",trim:"#fff4bd",mark:"☀",unlockWins:2},
+  {n:"Berry Limey",c:"#dc8cff",d:"#7e32aa",leaf:"#ffc0eb",trim:"#fff0ff",mark:"✿",unlockWins:4},
+  {n:"Cosmic Limey",c:"#a99aff",d:"#4430a8",leaf:"#67ffe0",trim:"#eaffff",mark:"✧",unlockWins:7}
 ];
-const RED={c:"#ff4d4d",d:"#8a0d1a"};
 const RANKS=[[0,"Rookie"],[2,"Drifter"],[4,"Flipper"],[7,"Riftmaster"]];
 const DIRS={ArrowUp:[-1,0],w:[-1,0],W:[-1,0],ArrowDown:[1,0],s:[1,0],S:[1,0],ArrowLeft:[0,-1],a:[0,-1],A:[0,-1],ArrowRight:[0,1],d:[0,1],D:[0,1]};
 
-let wins=0, skin=0, G=null, swiped=false, sx=0, sy=0;
+let profileStorageAvailable=true;
+function loadProfile(){
+  const defaults={wins:0,characters:[0,1],volume:.45,roomServer:"",playerName:"Player"};
+  try{
+    const saved=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");
+    if(!saved||typeof saved!=="object")return defaults;
+    const progressWins=Number.isSafeInteger(saved.wins)&&saved.wins>=0?saved.wins:0;
+    const unlocked=CHARACTERS.map((character,index)=>character.unlockWins<=progressWins?index:-1).filter(index=>index>=0);
+    const characters=Array.isArray(saved.characters)?[0,1].map((player)=>unlocked.includes(saved.characters[player])?saved.characters[player]:unlocked[player]):defaults.characters;
+    const volume=Number.isFinite(saved.volume)?Math.max(0,Math.min(1,saved.volume)):defaults.volume;
+    const roomServer=typeof saved.roomServer==="string"?saved.roomServer.slice(0,200):defaults.roomServer;
+    const playerName=typeof saved.playerName==="string"?saved.playerName.slice(0,20):defaults.playerName;
+    return {wins:progressWins,characters,volume,roomServer,playerName};
+  }catch(error){
+    profileStorageAvailable=false;
+    console.warn("Rift Flip progress could not be loaded.",error);
+    return defaults;
+  }
+}
+let profile=loadProfile(), wins=profile.wins, characters=profile.characters.slice(), G=null, swiped=false, sx=0, sy=0;
+let audioContext=null, masterGain=null;
+let onlineClient=null, onlineRole="", onlineCode="", onlineMembers=[], roomConnecting=false;
 const $=id=>document.getElementById(id);
 const solid=(l,r,c)=>LAY[l][r][c]==="#";
 const isSpecial=(r,c)=>(r===EXIT[0]&&c===EXIT[1])||START.some(s=>s[0]===r&&s[1]===c);
@@ -178,19 +298,281 @@ const rankName=()=>RANKS.filter(x=>wins>=x[0]).pop()[1];
 const say=m=>{$("log").textContent=m};
 const dots=n=>[0,1,2].map(i=>i<n?"●":"○").join(" ");
 
-function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
-function refreshMenu(){
-  $("rank").textContent=`Blue mastery: ${rankName()} ribbon · ${wins} win${wins===1?"":"s"}`;
-  $("skinBtn").textContent=`Token skin: ${SKINS[skin].n}`;
+function saveProfile(){
+  profile.wins=wins;
+  profile.characters=characters.slice();
+  try{
+    localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));
+  }catch(error){
+    profileStorageAvailable=false;
+    console.error("Rift Flip progress could not be saved.",error);
+    $("progressNote").textContent="Progress cannot be saved in this browser session.";
+  }
+}
+function unlockedCharacterIndices(){
+  return CHARACTERS.map((character,index)=>character.unlockWins<=wins?index:-1).filter(index=>index>=0);
+}
+function changeCharacter(player){
+  const available=unlockedCharacterIndices(),current=available.indexOf(characters[player]);
+  characters[player]=available[(current+1)%available.length];
+  saveProfile();
+  refreshMenu();
+}
+function prepareAudio(){
+  const AudioContextType=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextType)return;
+  try{
+    if(!audioContext){
+      audioContext=new AudioContextType();
+      masterGain=audioContext.createGain();
+      masterGain.gain.value=profile.volume*.25;
+      masterGain.connect(audioContext.destination);
+    }
+    if(audioContext.state==="suspended"){
+      audioContext.resume().catch(error=>console.error("Rift Flip audio could not start.",error));
+    }
+  }catch(error){
+    audioContext=null;
+    masterGain=null;
+    console.error("Rift Flip audio could not be initialized.",error);
+  }
+}
+function playTone(frequency,duration=.1,waveform="sine"){
+  if(!audioContext||!masterGain||profile.volume===0)return;
+  try{
+    const now=audioContext.currentTime,oscillator=audioContext.createOscillator(),gain=audioContext.createGain();
+    oscillator.type=waveform;
+    oscillator.frequency.setValueAtTime(frequency,now);
+    gain.gain.setValueAtTime(.0001,now);
+    gain.gain.exponentialRampToValueAtTime(.2,now+.01);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+    oscillator.connect(gain);
+    gain.connect(masterGain);
+    oscillator.start(now);
+    oscillator.stop(now+duration);
+  }catch(error){
+    console.error("Rift Flip sound effect could not play.",error);
+  }
 }
 
-function startMatch(){
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+function refreshMenu(){
+  const next=CHARACTERS.find(character=>character.unlockWins>wins);
+  $("rank").textContent=`${rankName()} · ${wins} win${wins===1?"":"s"}${next?` · ${next.n} at ${next.unlockWins} wins`:" · All Limeys unlocked"}`;
+  $("blueCharacterBtn").textContent=`Blue: ${CHARACTERS[characters[0]].n}`;
+  $("redCharacterBtn").textContent=`Red: ${CHARACTERS[characters[1]].n}`;
+  $("volumeSlider").value=String(Math.round(profile.volume*100));
+  $("volumeValue").textContent=`${Math.round(profile.volume*100)}%`;
+  $("progressNote").textContent=profileStorageAvailable?"":"Progress cannot be saved in this browser session.";
+  $("roomServerInput").value=profile.roomServer;
+  $("playerName").value=profile.playerName;
+}
+
+function setRoomNotice(text){$("onlineSetupStatus").textContent=text}
+function roomPlayerName(){
+  const name=$("playerName").value.replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,20);
+  return name||"Player";
+}
+function validOnlineState(state){
+  return state&&typeof state==="object"&&
+    Number.isInteger(state.layout)&&state.layout>=0&&state.layout<=1&&
+    Array.isArray(state.pos)&&state.pos.length===2&&state.pos.every(position=>Array.isArray(position)&&position.length===2&&position.every(value=>Number.isInteger(value)&&value>=0&&value<=6))&&
+    Array.isArray(state.sparks)&&state.sparks.length===2&&state.sparks.every(value=>Number.isInteger(value)&&value>=0&&value<=20)&&
+    Array.isArray(state.falls)&&state.falls.length===2&&state.falls.every(value=>Number.isInteger(value)&&value>=0)&&
+    Array.isArray(state.moves)&&state.moves.length===2&&state.moves.every(value=>Number.isInteger(value)&&value>=0)&&
+    Array.isArray(state.skip)&&state.skip.length===2&&state.skip.every(value=>Number.isInteger(value)&&value>=0&&value<=10)&&
+    Array.isArray(state.sparkSet)&&state.sparkSet.length<=10&&state.sparkSet.every(value=>typeof value==="string"&&/^[0-6],[0-6]$/.test(value))&&
+    (state.cur===0||state.cur===1)&&Number.isInteger(state.round)&&state.round>=0&&
+    Number.isInteger(state.time)&&state.time>=0&&state.time<=MATCH&&typeof state.paused==="boolean";
+}
+function serializeGameState(){
+  return {
+    layout:G.layout,pos:G.pos.map(position=>position.slice()),sparks:G.sparks.slice(),falls:G.falls.slice(),
+    moves:G.moves.slice(),skip:G.skip.slice(),sparkSet:[...G.sparkSet],cur:G.cur,round:G.round,time:G.time,paused:G.paused
+  };
+}
+function applyOnlineState(state){
+  if(!G||!validOnlineState(state))return false;
+  G.layout=state.layout;
+  G.pos=state.pos.map(position=>position.slice());
+  G.sparks=state.sparks.slice();
+  G.falls=state.falls.slice();
+  G.moves=state.moves.slice();
+  G.skip=state.skip.slice();
+  G.sparkSet=new Set(state.sparkSet);
+  G.cur=state.cur;
+  G.round=state.round;
+  G.time=state.time;
+  G.paused=state.paused;
+  $("pauseBtn").textContent=G.paused?"Resume":"Pause";
+  render();
+  return true;
+}
+function sendOnlineState(){
+  if(!G||!G.online||onlineRole!=="host"||!onlineClient)return;
+  if(!onlineClient.send({t:"state",state:serializeGameState()})){
+    G.paused=true;
+    say("Connection lost. The match is paused.");
+    render();
+  }
+}
+function updateRoomLobby(message){
+  if(!message)return;
+  if(Array.isArray(message.players))onlineMembers=message.players;
+  if(message.code)onlineCode=message.code;
+  $("roomCodeDisplay").textContent=onlineCode;
+  const invite=new URL(location.href);
+  invite.searchParams.set("room",onlineCode);
+  invite.searchParams.set("roomServer",profile.roomServer);
+  $("roomInvite").value=invite.href;
+  $("roomPlayers").replaceChildren();
+  onlineMembers.forEach(player=>{
+    const entry=document.createElement("div");
+    entry.className="room-player";
+    entry.textContent=`${player.name||"Player"} · ${player.role==="host"?"Host":"Guest"}${player.connected===false?" · disconnected":""}`;
+    $("roomPlayers").append(entry);
+  });
+  const connected=onlineMembers.filter(player=>player.connected!==false).length;
+  $("roomStatus").textContent=connected<2?"Waiting for another player. Share the invite link.":onlineRole==="host"?"Both players are connected. Start when ready.":"Connected. The host will start the match.";
+  $("startOnlineBtn").disabled=onlineRole!=="host"||connected!==2||!onlineClient;
+}
+function appendChatMessage(name,text){
+  const item=document.createElement("div");
+  item.className="chat-message";
+  const author=document.createElement("b");
+  author.textContent=(name||"Player").slice(0,20);
+  item.append(author,document.createTextNode(": "+text));
+  $("chatMessages").append(item);
+  while($("chatMessages").children.length>40)$("chatMessages").firstElementChild.remove();
+  $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+}
+function handleOnlineMessage(message){
+  if(!message||typeof message!=="object")return;
+  if(message.t==="room"){
+    updateRoomLobby(message);
+    if(G&&G.online&&message.players.filter(player=>player.connected!==false).length<2){
+      G.paused=true;
+      if(G.timer)clearInterval(G.timer);
+      say("The other player disconnected. Return to the room to wait or leave.");
+      render();
+    }
+  }else if(message.t==="chat"){
+    if(typeof message.text==="string")appendChatMessage(message.name,message.text);
+  }else if(message.t==="move"&&onlineRole==="host"&&G&&G.online&&G.cur===1){
+    act(message.dr,message.dc);
+  }else if(message.t==="start"&&onlineRole==="guest"){
+    $("result").classList.remove("on");
+    startMatch(true);
+    if(!applyOnlineState(message.state))say("The host sent an invalid match state.");
+    $("chatPanel").hidden=false;
+  }else if(message.t==="state"&&onlineRole==="guest"&&G&&G.online){
+    if(!applyOnlineState(message.state))say("A match update was invalid.");
+  }else if(message.t==="finish"&&onlineRole==="guest"&&G&&G.online){
+    if(applyOnlineState(message.state))finish(message.how,message.winner,message.winner);
+  }else if(message.t==="roomClosed"){
+    $("roomStatus").textContent=message.message||"This room was closed.";
+    leaveOnlineRoom();
+    show("online");
+    setRoomNotice(message.message||"This room was closed.");
+  }else if(message.t==="error"){
+    const notice=message.message||"The room request failed.";
+    $("roomStatus").textContent=notice;
+    setRoomNotice(notice);
+    if(G&&G.online){G.paused=true;if(G.timer)clearInterval(G.timer);say(notice);render()}
+  }else if(message.t==="disconnect"){
+    const notice=message.message||"The room connection was lost.";
+    if(G&&G.online){G.paused=true;if(G.timer)clearInterval(G.timer);say(notice);render()}
+    $("roomStatus").textContent=notice;
+  }
+}
+async function connectToRoom(code,create){
+  if(roomConnecting)return;
+  const endpoint=$("roomServerInput").value.trim();
+  if(!RiftFlipNet.validUrl(endpoint)){
+    setRoomNotice("Enter the public wss:// URL of the deployed Rift Flip server.");
+    return;
+  }
+  if(!["http:","https:"].includes(location.protocol)){
+    if(location.protocol!=="http:"||!/^localhost$|^127(?:\.\d{1,3}){3}$|^\[::1\]$/i.test(location.hostname)){
+      setRoomNotice("Open Rift Flip from its website (HTTPS) to invite another player.");
+      return;
+    }
+  }
+  if(onlineClient)leaveOnlineRoom();
+  roomConnecting=true;
+  $("createRoomBtn").disabled=true;
+  $("joinRoomBtn").disabled=true;
+  setRoomNotice("Connecting to the room server. A sleeping server may take up to a minute to wake.");
+  profile.roomServer=endpoint;
+  profile.playerName=roomPlayerName();
+  saveProfile();
+  const client=new RiftFlipNet(endpoint);
+  onlineClient=client;
+  ["room","chat","move","start","state","finish","roomClosed","error","disconnect"].forEach(type=>client.on(type,handleOnlineMessage));
+  try{
+    const intent=create?{t:"create",name:profile.playerName}:{t:"join",code:code.trim().toUpperCase(),name:profile.playerName};
+    const joined=await client.connect(intent);
+    if(onlineClient!==client)return;
+    onlineRole=joined.role;
+    onlineCode=joined.code;
+    onlineMembers=joined.players||[];
+    setRoomNotice("");
+    show("room");
+    updateRoomLobby(joined);
+  }catch(error){
+    if(onlineClient===client)onlineClient=null;
+    client.close();
+    setRoomNotice(error instanceof Error?error.message:String(error));
+  }finally{
+    roomConnecting=false;
+    $("createRoomBtn").disabled=false;
+    $("joinRoomBtn").disabled=false;
+  }
+}
+function leaveOnlineRoom(closeClient=true){
+  const client=onlineClient;
+  onlineClient=null;
+  if(closeClient&&client)client.close();
+  onlineRole="";
+  onlineCode="";
+  onlineMembers=[];
+  if(G&&G.timer)clearInterval(G.timer);
+  if(G)G.online=false;
+  $("chatPanel").hidden=true;
+  $("chatMessages").replaceChildren();
+  $("result").classList.remove("on");
+}
+function startOnlineMatch(){
+  if(!onlineClient||onlineRole!=="host"||onlineMembers.filter(player=>player.connected!==false).length!==2){
+    $("roomStatus").textContent="Wait until both players are connected.";
+    return;
+  }
+  startMatch(true);
+  if(!onlineClient.send({t:"start",state:serializeGameState()})){
+    G.paused=true;
+    if(G.timer)clearInterval(G.timer);
+    say("Could not start the online match. Check the room connection.");
+    render();
+  }
+}
+function requestMove(dr,dc){
+  if(!G||!G.online)return act(dr,dc);
+  if(G.cur!==(onlineRole==="host"?0:1))return say("Wait for your turn.");
+  if(onlineRole==="host")return act(dr,dc);
+  if(!onlineClient||!onlineClient.send({t:"move",dr,dc}))say("Could not send your move. Check the room connection.");
+  else say("Move sent. Waiting for the host to confirm.");
+}
+function startMatch(online=false){
+  prepareAudio();
   clearInterval(G&&G.timer);
   G={layout:0,pos:[[...START[0]],[...START[1]]],sparks:[0,0],falls:[0,0],moves:[0,0],skip:[0,0],
-     sparkSet:new Set(),cur:0,round:0,time:MATCH,paused:false,over:false,timer:null};
+     sparkSet:new Set(),cur:0,round:0,time:MATCH,paused:false,over:false,timer:null,online};
   for(let i=0;i<NEED;i++)spawnSpark();
-  G.timer=setInterval(tick,1000);
+  if(!online||onlineRole==="host")G.timer=setInterval(tick,1000);
+  $("result").classList.remove("on");
   $("pauseBtn").textContent="Pause";
+  $("pauseBtn").disabled=online&&onlineRole!=="host";
+  $("chatPanel").hidden=!online;
   show("game");
   say("Blue starts. Collect 3 sparks, then reach the cyan exit.");
   render();
@@ -199,27 +581,31 @@ function startMatch(){
 function tick(){
   if(!G||G.over||G.paused)return;
   G.time--;
-  if(G.time<=0){G.time=0;finish("time")}
+  if(G.time<=0){G.time=0;finish("time");return}
   renderHud();
+  sendOnlineState();
 }
 
 function act(dr,dc){
   if(!G||G.over||G.paused)return;
   const p=G.cur,[r,c]=G.pos[p],nr=r+dr,nc=c+dc;
-  if(nr<0||nc<0||nr>6||nc>6)return say("Edge of the arena. Try another direction.");
-  if(!solid(G.layout,nr,nc))return say("That tile is a void. Choose a solid tile.");
+  if(nr<0||nc<0||nr>6||nc>6){playTone(180,.07);return say("Edge of the arena. Try another direction.")}
+  if(!solid(G.layout,nr,nc)){playTone(180,.07);return say("That tile is a void. Choose a solid tile.")}
   const o=G.pos[1-p];
-  if(o[0]===nr&&o[1]===nc)return say("Your rival is standing there.");
+  if(o[0]===nr&&o[1]===nc){playTone(180,.07);return say("Your rival is standing there.")}
   G.pos[p]=[nr,nc];G.moves[p]++;
+  playTone(p===0?390:300,.08,"triangle");
   const k=nr+","+nc;
   if(G.sparkSet.has(k)){
     G.sparkSet.delete(k);
     G.sparks[p]++;
     spawnSpark(k);
+    playTone(740,.16);
     say(`${NAME[p]} collected a spark. A new one appeared.`);
   }else say(`${NAME[p]} moved.`);
   if(nr===EXIT[0]&&nc===EXIT[1]&&G.sparks[p]>=NEED){finish("escape",p);return}
   endTurn();
+  sendOnlineState();
 }
 
 function spawnSpark(exclude=""){
@@ -246,6 +632,7 @@ function endTurn(){
 
 function flip(){
   G.layout=1-G.layout;
+  playTone(220,.3,"sawtooth");
   for(let p=0;p<2;p++){
     const [r,c]=G.pos[p];
     if(!solid(G.layout,r,c)){
@@ -262,22 +649,32 @@ function spawn(p){
   return [...START[p]];
 }
 
-function finish(how,p){
+function finish(how,p,roomWinner){
   G.over=true;clearInterval(G.timer);
   let w=p;
-  if(how==="time"){
+  if(roomWinner!==undefined)w=roomWinner;
+  else if(how==="time"){
     if(G.sparks[0]!==G.sparks[1])w=G.sparks[0]>G.sparks[1]?0:1;
     else{
       const d=shortestExitDistance;
       w=d(0)===d(1)?-1:(d(0)<d(1)?0:1);
     }
   }
-  if(w===0)wins++;
+  if(w>=0&&(!G.online||w===(onlineRole==="host"?0:1)))wins++;
+  saveProfile();
+  refreshMenu();
+  if(G.online&&onlineRole==="host"&&onlineClient){
+    onlineClient.send({t:"finish",state:serializeGameState(),how,winner:w});
+  }
+  playTone(w<0?220:680,.22,"triangle");
   const timedOutOnDistance=how==="time"&&G.sparks[0]===G.sparks[1];
   $("resTitle").textContent=w<0?"Dead heat":how==="escape"?`${NAME[w]} escapes the rift`:
     `${NAME[w]} wins on ${timedOutOnDistance?"distance":"sparks"}`;
   $("resBody").textContent=`Sparks ${G.sparks[0]} : ${G.sparks[1]} · Falls ${G.falls[0]} : ${G.falls[1]} · Ended by ${how==="time"?"the 90-second clock":"escape"}`;
   $("resBadge").textContent=(w>=0&&G.falls[w]===0)?"Badge earned: Clean Flip":"";
+  $("rematchBtn").textContent=G.online?(onlineRole==="host"?"Start rematch":"Waiting for host"):"Rematch";
+  $("rematchBtn").disabled=G.online&&onlineRole!=="host";
+  $("toMenuBtn").textContent=G.online?"Leave room":"Main menu";
   $("result").classList.add("on");
   render();
 }
@@ -312,8 +709,8 @@ function render(){
     if(G.sparkSet.has(r+","+c))inner='<i class="spk"></i>';
     for(let p=0;p<2;p++){
       if(G.pos[p][0]===r&&G.pos[p][1]===c){
-        const s=p===0?SKINS[skin]:RED;
-        inner=`<i class="tok" style="--c:${s.c};--d:${s.d}"></i>`;
+        const character=CHARACTERS[characters[p]];
+        inner=`<i class="tok" style="--c:${character.c};--d:${character.d};--leaf:${character.leaf};--trim:${character.trim}"><i class="tok-eyes"></i><i class="tok-mark" aria-hidden="true">${character.mark}</i></i>`;
       }
     }
     h+=`<div class="${cls.join(" ")}" data-r="${r}" data-c="${c}">${inner}</div>`;
@@ -343,18 +740,18 @@ function renderHud(){
 // Input
 window.addEventListener("keydown",e=>{
   if(!G||G.over||!$("game").classList.contains("on")||!DIRS[e.key])return;
-  e.preventDefault();act(...DIRS[e.key]);
+  e.preventDefault();requestMove(...DIRS[e.key]);
 });
 document.querySelectorAll("[data-d]").forEach(b=>{
-  b.addEventListener("click",()=>{const [dr,dc]=b.dataset.d.split(",").map(Number);act(dr,dc)});
+  b.addEventListener("click",()=>{const [dr,dc]=b.dataset.d.split(",").map(Number);requestMove(dr,dc)});
 });
 $("board").addEventListener("pointerdown",e=>{swiped=false;sx=e.clientX;sy=e.clientY});
 $("board").addEventListener("pointerup",e=>{
   const dx=e.clientX-sx,dy=e.clientY-sy;
   if(Math.max(Math.abs(dx),Math.abs(dy))>28){
     swiped=true;
-    if(Math.abs(dx)>Math.abs(dy))act(0,dx>0?1:-1);
-    else act(dy>0?1:-1,0);
+    if(Math.abs(dx)>Math.abs(dy))requestMove(0,dx>0?1:-1);
+    else requestMove(dy>0?1:-1,0);
   }
 });
 $("board").addEventListener("click",e=>{
@@ -363,31 +760,102 @@ $("board").addEventListener("click",e=>{
   if(!t||!G||G.over||G.paused)return;
   const r=+t.dataset.r,c=+t.dataset.c,[pr,pc]=G.pos[G.cur];
   const dr=r-pr,dc=c-pc;
-  if(Math.abs(dr)+Math.abs(dc)===1)act(dr,dc);
+  if(Math.abs(dr)+Math.abs(dc)===1)requestMove(dr,dc);
   else if(dr||dc)say("Tap an adjacent tile, or swipe.");
 });
 
 // Menu and controls
 $("playBtn").onclick=startMatch;
-$("skinBtn").onclick=()=>{skin=(skin+1)%SKINS.length;refreshMenu()};
+$("onlineBtn").onclick=()=>{show("online");setRoomNotice("")};
+$("onlineBackBtn").onclick=()=>{show("menu");refreshMenu()};
+$("createRoomBtn").onclick=()=>connectToRoom("",true);
+$("joinRoomBtn").onclick=()=>connectToRoom($("roomCodeInput").value,false);
+$("roomCodeInput").addEventListener("input",()=>{$("roomCodeInput").value=$("roomCodeInput").value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,"").slice(0,6)});
+$("roomServerInput").addEventListener("change",()=>{
+  profile.roomServer=$("roomServerInput").value.trim().slice(0,200);
+  saveProfile();
+});
+$("playerName").addEventListener("change",()=>{
+  profile.playerName=roomPlayerName();
+  $("playerName").value=profile.playerName;
+  saveProfile();
+});
+$("startOnlineBtn").onclick=startOnlineMatch;
+$("leaveRoomBtn").onclick=()=>{
+  leaveOnlineRoom();
+  show("online");
+  setRoomNotice("You left the room.");
+};
+$("copyInviteBtn").onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText($("roomInvite").value);
+    $("roomStatus").textContent="Invite link copied.";
+  }catch(error){
+    $("roomInvite").focus();
+    $("roomInvite").select();
+    $("roomStatus").textContent="Copy isn’t available here. Select the invite link and copy it.";
+  }
+};
+$("chatForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  const text=$("chatInput").value.replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,180);
+  if(!text)return;
+  if(!onlineClient||!onlineClient.send({t:"chat",text})){
+    $("roomStatus").textContent="Could not send your message. Check the room connection.";
+    return;
+  }
+  $("chatInput").value="";
+});
+$("blueCharacterBtn").onclick=()=>changeCharacter(0);
+$("redCharacterBtn").onclick=()=>changeCharacter(1);
+$("volumeSlider").addEventListener("input",()=>{
+  profile.volume=Number($("volumeSlider").value)/100;
+  $("volumeValue").textContent=`${$("volumeSlider").value}%`;
+  if(masterGain&&audioContext)masterGain.gain.setTargetAtTime(profile.volume*.25,audioContext.currentTime,.02);
+  saveProfile();
+});
 $("howBtn").onclick=()=>$("how").classList.add("on");
 $("howClose").onclick=()=>$("how").classList.remove("on");
 $("pauseBtn").onclick=()=>{
-  if(!G||G.over)return;
+  if(!G||G.over||G.online&&onlineRole!=="host")return;
   G.paused=!G.paused;
   $("pauseBtn").textContent=G.paused?"Resume":"Pause";
   say(G.paused?"Paused. The clock is stopped.":"Back in the rift.");
+  sendOnlineState();
 };
 $("quitBtn").onclick=()=>{
   if(G){G.over=true;clearInterval(G.timer)}
+  const wasOnline=Boolean(G&&G.online);
+  if(wasOnline)leaveOnlineRoom();
   $("result").classList.remove("on");
   show("menu");refreshMenu();
 };
-$("rematchBtn").onclick=()=>{$("result").classList.remove("on");startMatch()};
-$("toMenuBtn").onclick=()=>{$("result").classList.remove("on");show("menu");refreshMenu()};
+$("rematchBtn").onclick=()=>{
+  $("result").classList.remove("on");
+  if(G&&G.online)startOnlineMatch();
+  else startMatch();
+};
+$("toMenuBtn").onclick=()=>{
+  $("result").classList.remove("on");
+  if(G&&G.online)leaveOnlineRoom();
+  show("menu");refreshMenu();
+};
 
 refreshMenu();
+const inviteParams=new URLSearchParams(location.search);
+const inviteRoom=inviteParams.get("room");
+const inviteServer=inviteParams.get("roomServer");
+if(inviteServer&&RiftFlipNet.validUrl(inviteServer)){
+  profile.roomServer=inviteServer.slice(0,200);
+  saveProfile();
+  refreshMenu();
+}
+if(inviteRoom&&/^[A-HJ-NP-Z2-9]{6}$/i.test(inviteRoom)){
+  $("roomCodeInput").value=inviteRoom.toUpperCase();
+  show("online");
+  window.addEventListener("load",()=>connectToRoom(inviteRoom,false),{once:true});
+}
 </script>
 <script src="../hub-return.js" defer></script>
-<script src="../voice-chat.js?v=20261121-2" defer></script></body>
+<script src="../voice-chat.js?v=20261201-2" defer></script></body>
 </html>

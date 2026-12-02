@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Bundle index.html + css + js + images into ONE self-contained HTML file (no external requests)."""
-import base64, re, sys, pathlib
+import base64, mimetypes, re, sys, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'glitch-garden-standalone.html'
 
 def data_uri(rel):
     p = root / rel
-    return 'data:image/jpeg;base64,' + base64.b64encode(p.read_bytes()).decode()
+    media_type = mimetypes.guess_type(p.name)[0] or 'application/octet-stream'
+    return 'data:' + media_type + ';base64,' + base64.b64encode(p.read_bytes()).decode()
 
 html = (root / 'index.html').read_text(encoding='utf-8')
 css = (root / 'css' / 'style.css').read_text(encoding='utf-8')
