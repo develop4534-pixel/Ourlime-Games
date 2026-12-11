@@ -70,7 +70,7 @@ const complete=i=>{const p=G.paths[i],P=G.L.pairs[i];return p.length>1&&(p[0]===
 const owner=c=>G.paths.findIndex(p=>p.includes(c));
 function startLevel(i){clearTimeout(G.winT);if(!go('LOADING_LEVEL'))return;try{G.lvl=i;G.L=genLevel(i)}catch(e){return fail(e)}
 Object.assign(G,{paths:G.L.pairs.map(()=>[]),moves:0,score:[0,0],turn:0,time:0,hints:0,hist:[],scored:[],chained:new Set(),drawing:null,pid:null,hint:null,parts:[],pulses:[],queue:[],inv:0,cur:0,bonus:0,newTile:false,newSkins:[]});resize();hide();go('PLAYING')}
-function begin(c){if(G.st!=='PLAYING')return;if(G.drawing)end();let id=epOf(c);const snap=JSON.stringify(G.paths);
+function begin(c){if(G.st!=='PLAYING')return;if(G.onlineRoom&&window.OurlimeMultiplayer&&window.OurlimeMultiplayer.role!==(G.turn===0?'host':'guest'))return;if(G.drawing)end();let id=epOf(c);const snap=JSON.stringify(G.paths);
 if(id>=0)G.paths[id]=[c];else{id=owner(c);if(id<0)return;G.paths[id]=G.paths[id].slice(0,G.paths[id].indexOf(c)+1)}
 G.drawing={id,snap};G.hint=null;tone(330,.06,'sine',.15)}
 function invalid(c){G.inv=.35;G.invC=c;tone(130,.15,'sawtooth',.18);vib(40)}
@@ -81,14 +81,14 @@ const o=owner(c);if(o>=0&&o!==g.id)G.paths[o]=G.paths[o].slice(0,G.paths[o].inde
 p.push(c);tone(300+p.length*14,.04,'sine',.1);if(complete(g.id)){const pl=G.turn,d=g;G.drawing=null;G.pid=null;commit(d);chain(g.id,pl)}return true}
 function moveTo(c){const n=N();for(let k=0;k<n*2&&G.drawing;k++){const p=G.paths[G.drawing.id],l=p[p.length-1];if(l===c)break;const lr=l/n|0,lc=l%n,tr=c/n|0,tc=c%n;let nr=lr,nc=lc;if(Math.abs(tr-lr)>=Math.abs(tc-lc))nr+=Math.sign(tr-lr);else nc+=Math.sign(tc-lc);if(!step(nr*n+nc))break}}
 function commit(d){const id=d.id;if(G.paths[id].length<2&&!complete(id))G.paths[id]=[];const now=JSON.stringify(G.paths);if(now!==d.snap){G.hist.push(d.snap);if(G.hist.length>100)G.hist.shift();G.moves++;if(G.mode!=='solo')G.turn^=1}}
-function end(){const d=G.drawing;G.drawing=null;G.pid=null;if(d)commit(d)}
+function end(){const d=G.drawing;G.drawing=null;G.pid=null;if(d){commit(d);sendRoomState()}}
 function chain(id,pl){G.chainPl=G.mode==='coop'?0:pl;if(!G.scored[id]){G.scored[id]=1;G.score[pl]+=100}G.queue=[id];G.vis=new Set([id]);G.first=id;G.ct=0;burst(id);arp([523,659,784]);vib(30);go('PROCESSING_CHAIN')}
 function adj(a,b){const A=new Set(G.paths[a]),n=N();return G.paths[b].some(c=>nbr(c,n).some(x=>A.has(x)))}
-function stepChain(){const id=G.queue.shift();if(id===undefined){const ok=G.paths.every((_,i)=>complete(i))&&G.paths.reduce((s,p)=>s+p.length,0)===N()*N();if(ok)win();else go('PLAYING');return}
+function stepChain(){const id=G.queue.shift();if(id===undefined){const ok=G.paths.every((_,i)=>complete(i))&&G.paths.reduce((s,p)=>s+p.length,0)===N()*N();if(ok)win();else{go('PLAYING');sendRoomState()}return}
 G.pulses.push({id,t:0});if(id!==G.first&&!G.chained.has(id)){G.chained.add(id);G.score[G.chainPl]+=25;burst(id);tone(700+G.chained.size*60,.15,'triangle',.2)}
 for(let j=0;j<G.paths.length;j++)if(complete(j)&&!G.vis.has(j)&&adj(id,j)){G.vis.add(j);G.queue.push(j)}G.ct=.28}
 function win(){if(!go('LEVEL_COMPLETE'))return;const k=G.L.pairs.length,s=G.hints?Math.min(2,G.moves<=2*k+2?2:1):G.moves<=k+1?3:G.moves<=2*k+2?2:1;G.stars=s;G.score[G.chainPl]+=s*50;const tb=totalStars(),had=SAVE.stars[G.lvl]>0;G.bonus=G.hints?0:G.moves<=k?150:G.moves<=k+2?75:0;G.score[G.chainPl]+=G.bonus;
-SAVE.stars[G.lvl]=Math.max(SAVE.stars[G.lvl]||0,s);G.newTile=!had;G.newSkins=SKINS.filter(x=>x.need>tb&&x.need<=totalStars()).map(x=>x.n);SAVE.unlocked=Math.max(SAVE.unlocked,Math.min(30,G.lvl+2));save();arp([523,659,784,1047]);celebration();G.winT=setTimeout(()=>{if(G.st==='LEVEL_COMPLETE')show('win')},1200)}
+SAVE.stars[G.lvl]=Math.max(SAVE.stars[G.lvl]||0,s);G.newTile=!had;G.newSkins=SKINS.filter(x=>x.need>tb&&x.need<=totalStars()).map(x=>x.n);SAVE.unlocked=Math.max(SAVE.unlocked,Math.min(30,G.lvl+2));save();if(G.onlineRoom){sendRoomState();const mp=window.OurlimeMultiplayer;if(mp){mp.reportScore(G.score[0],{level:G.lvl+1});mp.finish({level:G.lvl+1,score:G.score[0]})}}arp([523,659,784,1047]);celebration();G.winT=setTimeout(()=>{if(G.st==='LEVEL_COMPLETE')show('win')},1200)}
 function undo(){if(G.st!=='PLAYING'||G.drawing||!G.hist.length)return;G.paths=JSON.parse(G.hist.pop());G.hint=null;tone(220,.08)}
 function hint(){if(G.st!=='PLAYING'||G.drawing)return;const L=G.L;for(let i=0;i<L.pairs.length;i++){const p=G.paths[i];let s=L.sol[i];if(p.length&&p[0]===L.pairs[i].b)s=s.slice().reverse();let k=0;while(k<p.length&&k<s.length&&p[k]===s[k])k++;if(k===s.length&&p.length===s.length)continue;
 G.hist.push(JSON.stringify(G.paths));G.paths[i]=s.slice(0,Math.max(k,1));G.hint={cell:s[Math.max(k,1)],id:i,t:4};G.hints++;tone(880,.2,'sine',.2,1100);toast('Hint: continue the highlighted path');setTimeout(()=>handCell(G.hint?G.hint.cell:0,false,1600),250);return}toast('Everything already follows a solution')}
@@ -126,6 +126,8 @@ function parseCode(s){s=String(s||'').trim();if(!s.startsWith('LL1-')||s.length>
 const l=d&&d.l;if(!Number.isInteger(l)||l<0||l>29)throw Error('Unknown level');const L=genLevel(l),n=L.n,seen=new Set();if(!Array.isArray(d.p)||d.p.length!==L.pairs.length)throw Error('Code does not match level');
 d.p.forEach((p,i)=>{if(!Array.isArray(p)||p.length>n*n)throw Error('Bad path in code');const P=L.pairs[i];p.forEach((c,j)=>{if(!Number.isInteger(c)||c<0||c>=n*n||seen.has(c))throw Error('Bad path in code');seen.add(c);if(j&&!nbr(p[j-1],n).includes(c))throw Error('Bad path in code');const e=L.pairs.findIndex(q=>q.a===c||q.b===c);if(e>=0&&e!==i)throw Error('Bad path in code');if(e===i&&j>0&&j<p.length-1)throw Error('Bad path in code')});if(p.length&&p[0]!==P.a&&p[0]!==P.b)throw Error('Bad path in code')});
 const num=(x,mx)=>Number.isFinite(x)?Math.max(0,Math.min(mx,Math.floor(x))):0;return{l,p:d.p.map(p=>p.slice()),m:num(d.m,9999),s:[num(d.s&&d.s[0],999999),num(d.s&&d.s[1],999999)],t:d.t===1?1:0,h:num(d.h,999),ti:num(d.ti,99999)}}
+function sendRoomState(){const mp=window.OurlimeMultiplayer;if(G.onlineRoom&&mp&&mp.room&&mp.room.phase==='playing')mp.sendEvent('lime-link-state',{code:exportCode()})}
+function applyRoomState(code){const d=parseCode(code);if(!G.onlineRoom||d.l!==G.lvl||G.st==='LEVEL_COMPLETE')return;G.drawing=null;G.pid=null;G.paths=d.p;G.moves=d.m;G.score=d.s;G.turn=d.t;G.hints=d.h;G.time=d.ti;G.scored=G.paths.map((_,i)=>complete(i)?1:0);G.hist=[];G.queue=[];G.pulses=[];if(G.st==='PROCESSING_CHAIN')go('PLAYING');if(G.paths.every((_,i)=>complete(i))&&G.paths.reduce((sum,p)=>sum+p.length,0)===N()*N())win()}
 // ---- loop
 let raf=0,last=0;const hc={};
 function setT(id,v){if(hc[id]!==v){hc[id]=v;$(id).textContent=v}}
@@ -187,10 +189,15 @@ join(){try{const d=parseCode($('#cin').value);G.mode='coop';startLevel(d.l);if(G
 send(){if(G.mode!=='coop')return;if(G.st==='PLAYING')pause();if(G.st==='PAUSED')show('code')},aftercode(){show('pause')},
 copy(){const t=$('#cout');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('Code copied'),()=>{try{document.execCommand('copy');toast('Code copied')}catch(e){toast('Select the code and copy it manually')}})},
 react(){if(G.st==='PLAYING'&&G.mode!=='solo'){end();show('react')}},say(v){toast('Player '+(G.turn+1)+': '+REACT[+v]);hide()}};
+window.ourlimeMultiplayerStartData=()=>({level:SAVE.unlocked-1});
+window.addEventListener('ourlime:mp:start',e=>{const level=e.detail&&e.detail.data&&e.detail.data.level;if(!Number.isInteger(level)||level<0||level>29)return;G.mode='coop';G.onlineRoom=true;startLevel(level);if(G.st!=='PLAYING')G.onlineRoom=false});
+window.addEventListener('ourlime:mp:gameEvent',e=>{if(!e.detail||e.detail.event!=='lime-link-state')return;try{applyRoomState(e.detail.data&&e.detail.data.code)}catch(error){console.warn('Invalid Lime Link room state:',error)}});
+['left','disconnect','roomClosed'].forEach(type=>window.addEventListener('ourlime:mp:'+type,()=>{G.onlineRoom=false}));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;aud();try{ACT[b.dataset.a](b.dataset.v);syncMusic()}catch(x){fail(x)}});
 ov.addEventListener('input',e=>{const k=e.target.dataset.s;if(k){SET[k]=+e.target.value;save();tone(600,.08)}});
 ov.addEventListener('change',e=>{const k=e.target.dataset.c;if(k){SET[k]=e.target.checked;save();syncMusic()}});
 addEventListener('error',e=>{if(G.st!=='ERROR')fail(e.error||e.message)});addEventListener('unhandledrejection',e=>console.warn(e.reason));
 try{load();G.L=genLevel(0);G.paths=G.L.pairs.map(()=>[]);go('MAIN_MENU');resize();show('menu');raf=requestAnimationFrame(frame)}catch(e){fail(e)}
 </script><script src="../hub-return.js" defer></script>
-<script src="../voice-chat.js?v=20261121-2" defer></script></body></html>
+<script src="../voice-chat.js?v=20261121-2" defer></script>
+<script src="../online-room.js?v=20261121-3" defer></script></body></html>

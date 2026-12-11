@@ -211,6 +211,12 @@
     finish: function (result) {
       if (G.finishing || !G.mg) return;
       G.finishing = true;
+      if (window.ourlimeOnlineRace && window.OurlimeMultiplayer) {
+        var onlineScore = Number.isFinite(result.score) ? result.score : 0;
+        window.OurlimeMultiplayer.reportScore(onlineScore, { game: G.gameId, destination: G.destId });
+        window.OurlimeMultiplayer.finish({ game: G.gameId, destination: G.destId, score: onlineScore });
+        window.ourlimeOnlineRace = false;
+      }
       var destId = G.destId, gameId = G.gameId;
       var summary = CC.Progress.apply(destId, gameId, result);
       summary.dest = destId; summary.game = gameId; summary.stat2 = result.stat2; summary.failTitle = result.failTitle; summary.failMsg = result.failMsg;
@@ -223,6 +229,35 @@
     }
   };
   CC.Game = G;
+  window.ourlimeMultiplayerStartData = function () { return { dest: 0, game: 'dash' }; };
+  function startOnlineChallenge(data) {
+    var state = CC.State;
+    if (state.cur === 'WELCOME') state.go('MAIN_MENU', {}, { force: true });
+    if (state.cur === 'MINIGAME') {
+      state.go('PAUSED', {}, { force: true });
+      state.go('WORLD_MAP', {}, { force: true });
+    } else if (['STORY', 'RESULTS', 'PAUSED', 'CHALLENGE_INTRO', 'COMMUNITY', 'CHALLENGES'].indexOf(state.cur) >= 0) {
+      state.go('WORLD_MAP', {}, { force: true });
+    } else if (state.isPanel(state.cur)) {
+      state.back({});
+    }
+    if (state.cur === 'MAIN_MENU') state.go('WORLD_MAP', {}, { force: true });
+    return state.go('MINIGAME', data, { force: true });
+  }
+  window.addEventListener('ourlime:mp:start', function (event) {
+    var data = event.detail && event.detail.data;
+    if (!data || !Number.isInteger(data.dest) || data.dest < 0 || data.dest >= CC.DEST.length ||
+        typeof data.game !== 'string' || !CC.GAMES[data.game]) return;
+    CC.Save.data.started = true;
+    CC.Save.save();
+    window.ourlimeOnlineRace = startOnlineChallenge({
+      dest: data.dest,
+      game: data.game
+    });
+  });
+  ['left', 'disconnect', 'roomClosed'].forEach(function (type) {
+    window.addEventListener('ourlime:mp:' + type, function () { window.ourlimeOnlineRace = false; });
+  });
 
   /* Base class helpers */
   CC.rng = function (seed) {

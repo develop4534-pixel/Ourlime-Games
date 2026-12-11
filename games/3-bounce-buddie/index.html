@@ -348,7 +348,7 @@ lastRes=r}
 const r=lastRes;$('#rt').textContent=r.win?(S.n===13?'All Worlds Complete!':'Level Complete!'):'Time’s up!';$('#big').textContent=r.score;$('#rst').textContent=r.win?'★'.repeat(r.stars)+'☆'.repeat(3-r.stars):'Try again, buddy!';
 $('#limeReward').textContent=again?'Replay: no Lime earned • Total: '+P.lime.toLocaleString():'+'+r.earned.toLocaleString()+' Lime earned'+(r.dailyReward?' · +'+r.dailyReward+' Daily':'')+(r.weeklyBonus?' · +'+r.weeklyBonus+' Weekly':'')+' • Total: '+P.lime.toLocaleString();
 $('#rb').innerHTML=r.b.map(b=>'<span class="bd">'+b+'</span>').join('');const celebration=$('#unlockCelebrate');celebration.replaceChildren();if(r.unlocks.length){const title=document.createElement('div');title.className='unlock-title';title.textContent='🎉 NEW REWARD UNLOCKED!';celebration.appendChild(title);for(const unlock of r.unlocks){const chip=document.createElement('span');chip.className='unlock-chip';chip.textContent=unlock;celebration.appendChild(chip)}celebration.hidden=false}else celebration.hidden=true;$('#rx').textContent=P.tg[S.n]?'Baton to beat: '+P.tg[S.n]:'Best: '+(P.best[S.n]?P.best[S.n].score:0);
-if(r.raceResult)$('#rx').textContent=r.raceResult;$('#rn').style.display=r.win&&S.n<13?'block':'none';$('#pause').classList.remove('on');$('#res').classList.add('on')}
+if(r.raceResult)$('#rx').textContent=r.raceResult;$('#rn').style.display=r.win&&S.n<13?'block':'none';$('#pause').classList.remove('on');$('#res').classList.add('on');if(window.ourlimeOnlineRace&&!again&&window.OurlimeMultiplayer){window.OurlimeMultiplayer.reportScore(S.score,{level:S.n+1,win:!!S.fin});window.OurlimeMultiplayer.finish({level:S.n+1,win:!!S.fin,score:S.score});window.ourlimeOnlineRace=false}}
 function share(){const c='BB-'+(S.n+1)+'-'+S.score,t='Beat my Limey Buddies score! Baton code: '+c;
 try{if(navigator.share){navigator.share({text:t}).catch(()=>{});return}}catch(e){}
 try{navigator.clipboard.writeText(c).then(()=>toast('Baton copied: '+c),()=>toast('Your code: '+c))}catch(e){toast('Your code: '+c)}}
@@ -501,6 +501,10 @@ if(S&&(mode=='play'||mode=='replay')&&++hc%4==0){$('#htv').textContent=Math.ceil
 if(S&&(mode=='play'||mode=='replay')&&hc%4===0){updateRivalHud(S);updateRivalMarkers(S)}
 if(mode!='play'&&mode!='replay'&&mode!='pause')$('#turn').style.display='none';
 if($('#ward').classList.contains('on')){const c=$('#pv').getContext('2d'),t=performance.now()/1000,b=Math.abs(Math.sin(t*3));c.clearRect(0,0,320,260);drawCosmeticEffect(c,160,150-b*30,58,P.effect,t,[],1);buddy(c,160,150-b*30,58,{col:P.col,acc:P.acc,q:-b*.15,m:3,rot:Math.sin(t*3)*.08})}}
+window.ourlimeMultiplayerStartData=()=>({level:0});
+window.addEventListener('ourlime:mp:start',e=>{const level=e.detail&&e.detail.data&&e.detail.data.level;if(!Number.isInteger(level)||level<0||level>13)return;window.ourlimeOnlineRace=true;start(level);if(mode!=='play')window.ourlimeOnlineRace=false});
+['left','disconnect','roomClosed'].forEach(type=>window.addEventListener('ourlime:mp:'+type,()=>{window.ourlimeOnlineRace=false}));
 requestAnimationFrame(loop);
 </script><script src="../hub-return.js" defer></script>
-<script src="../voice-chat.js?v=20261121-2" defer></script></body></html>
+<script src="../voice-chat.js?v=20261121-2" defer></script>
+<script src="../online-room.js?v=20261121-3" defer></script></body></html>

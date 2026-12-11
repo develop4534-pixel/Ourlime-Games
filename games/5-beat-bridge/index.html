@@ -399,6 +399,7 @@ function finish(){
   $('rNext').style.display=G.party?'':'none';
   if(G.party)$('rNext').textContent=P.queue.length?`Next: ${P.queue[0].name}`:'See results';
   buildDances();
+  if(window.ourlimeOnlineRace&&window.OurlimeMultiplayer){window.OurlimeMultiplayer.reportScore(G.score,{track:G.ti,accuracy:acc});window.OurlimeMultiplayer.finish({track:G.ti,score:G.score,accuracy:acc});window.ourlimeOnlineRace=false}
   show('results');avLoop();
 }
 function showLeader(){
@@ -722,8 +723,12 @@ $('sTest').onclick=testSound;
 });
 
 goMenu();
+window.ourlimeMultiplayerStartData=()=>({track:0});
+window.addEventListener('ourlime:mp:start',e=>{const track=e.detail&&e.detail.data&&e.detail.data.track;if(!Number.isInteger(track)||track<0||track>=TRACKS.length)return;window.ourlimeOnlineRace=true;startPlay(track,false,'')});
+['left','disconnect','roomClosed'].forEach(type=>window.addEventListener('ourlime:mp:'+type,()=>{window.ourlimeOnlineRace=false}));
 requestAnimationFrame(frame);
 </script>
 <script src="../hub-return.js" defer></script>
-<script src="../voice-chat.js?v=20261121-2" defer></script></body>
+<script src="../voice-chat.js?v=20261121-2" defer></script>
+<script src="../online-room.js?v=20261121-3" defer></script></body>
 </html>

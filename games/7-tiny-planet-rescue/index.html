@@ -13,5 +13,37 @@
     <div id="game"></div>
     <div id="boot">LOADING…</div>
   <script src="../hub-return.js" defer></script>
-  <script src="../voice-chat.js?v=20261121-2" defer></script></body>
+  <script src="../voice-chat.js?v=20261121-2" defer></script>
+  <script>
+    window.ourlimeMultiplayerStartData = function () { return { levelId: '1-1' }; };
+    window.addEventListener('ourlime:mp:start', function (event) {
+      var levelId = event.detail && event.detail.data && event.detail.data.levelId;
+      var game = window.__gamesOurlimeTinyPlanetRescueGame;
+      if (levelId !== '1-1' || !game) return;
+      var scene = game.scene.getScene('Game');
+      if (!scene._ourlimeFinishHooked) {
+        var onFinished = scene.onFinished;
+        scene.onFinished = function () {
+          var result = this.sim && this.sim.result;
+          onFinished.call(this);
+          if (!window.ourlimeOnlineRace || !window.OurlimeMultiplayer) return;
+          if (!result || !Number.isFinite(result.score)) {
+            console.error('Tiny Planet Rescue returned no valid multiplayer score.');
+            window.ourlimeOnlineRace = false;
+            return;
+          }
+          window.OurlimeMultiplayer.reportScore(result.score, { level: this.def.id });
+          window.OurlimeMultiplayer.finish({ level: this.def.id, score: result.score });
+          window.ourlimeOnlineRace = false;
+        };
+        scene._ourlimeFinishHooked = true;
+      }
+      window.ourlimeOnlineRace = true;
+      scene.scene.start('Game', { levelId: levelId });
+    });
+    ['left', 'disconnect', 'roomClosed'].forEach(function (type) {
+      window.addEventListener('ourlime:mp:' + type, function () { window.ourlimeOnlineRace = false; });
+    });
+  </script>
+  <script src="../online-room.js?v=20261121-3" defer></script></body>
 </html>

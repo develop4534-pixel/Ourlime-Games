@@ -114,6 +114,7 @@ document.addEventListener("pointerdown", (event) => {
 });
 
 let lobbyMusicEnabled = false;
+let lobbyMusicMuted = false;
 let lobbyAudioContext = null;
 let lobbyBassAnalyser = null;
 let lobbyBassData = null;
@@ -134,7 +135,13 @@ const lobbyCards = Array.from(document.querySelectorAll(".game-card"));
 
 const resumeLobbyAudio = () => {
     if (!lobbyAudioContext || lobbyAudioContext.state === "running" || lobbyAudioContext.state === "closed") return;
-    lobbyAudioContext.resume().catch((error) => {
+    lobbyAudioContext.resume().then(() => {
+        if (lobbyAudioContext.state !== "running" || !lobbyMusicSource || lobbyMusicMuted) return;
+        lobbyMusicGain.gain.cancelScheduledValues(lobbyAudioContext.currentTime);
+        lobbyMusicGain.gain.setTargetAtTime(0.38, lobbyAudioContext.currentTime, 0.08);
+        lobbyMusicEnabled = true;
+        updateLobbyMusicButton();
+    }).catch((error) => {
         if (error.name !== "NotAllowedError") {
             console.error("Lobby music could not resume.", error);
         }
@@ -185,9 +192,10 @@ const setupLobbyBassEffect = async () => {
         lobbyMusicSource.loop = true;
         lobbyMusicSource.connect(lobbyMusicGain);
         lobbyMusicSource.start(0);
-        if (!lobbyMusicEnabled) {
+        if (lobbyMusicMuted) {
             lobbyMusicGain.gain.setValueAtTime(0.0001, lobbyAudioContext.currentTime);
         }
+        lobbyMusicEnabled = lobbyAudioContext.state === "running" && !lobbyMusicMuted;
         updateLobbyMusicButton();
       } catch (error) {
         console.error("The Games Ourlime lobby music could not start.", error);
@@ -325,6 +333,7 @@ const animateLobbyBassEffect = () => {
 };
 
 const startLobbyMusic = () => {
+    lobbyMusicMuted = false;
     lobbyMusicEnabled = true;
     updateLobbyMusicButton();
     setupLobbyBassEffect();
@@ -344,6 +353,7 @@ document.querySelector("#lobby-music-toggle")?.addEventListener("click", () => {
             setupLobbyBassEffect();
             return;
         }
+        lobbyMusicMuted = true;
         lobbyMusicEnabled = false;
         if (lobbyMusicGain && lobbyAudioContext) {
             lobbyMusicGain.gain.cancelScheduledValues(lobbyAudioContext.currentTime);
@@ -372,11 +382,14 @@ window.addEventListener("pageshow", () => {
         lobbyMusicEnabled = false;
         updateLobbyMusicButton();
     }
+    setupLobbyBassEffect();
 });
 document.addEventListener("visibilitychange", () => {
     if (!document.hidden && lobbyAudioContext) {
         resumeLobbyAudio();
     }
 });
+document.addEventListener("pointerdown", resumeLobbyAudio, { once: true });
+document.addEventListener("keydown", resumeLobbyAudio, { once: true });
 animateLobbyBassEffect();
 

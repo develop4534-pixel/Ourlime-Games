@@ -1,0 +1,411 @@
+/* Shared online room UI and transport for Games Ourlime. */
+(function () {
+  'use strict';
+
+  var path = location.pathname.split('/').filter(Boolean);
+  var gamesIndex = path.lastIndexOf('games');
+  var gameId = gamesIndex >= 0 ? path[gamesIndex + 1] : '';
+  var CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/;
+  var room = null;
+  var socket = null;
+  var role = '';
+  var members = [];
+  var scores = new Map();
+  var handlers = Object.create(null);
+  var pendingJoin = null;
+  var closeByUser = false;
+  var panel;
+  var button;
+  var errorNode;
+  var roomNode;
+  var membersNode;
+  var inviteNode;
+  var startButton;
+  var chatNode;
+  var scoresNode;
+  var serverInput;
+  var nameInput;
+  var codeInput;
+
+  function validServerUrl(value) {
+    try {
+      var url = new URL(value.trim());
+      if (url.protocol === 'wss:') return true;
+      return url.protocol === 'ws:' &&
+        /^(localhost|127\.0\.0\.1|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[a-z0-9-]+\.local)$/i.test(url.hostname);
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function emit(type, detail) {
+    (handlers[type] || []).slice().forEach(function (handler) {
+      try {
+        handler(detail);
+      } catch (error) {
+        console.error('Online room listener failed:', error);
+      }
+    });
+    window.dispatchEvent(new CustomEvent('ourlime:mp:' + type, { detail: detail }));
+  }
+
+  function setError(message) {
+    if (errorNode) errorNode.textContent = message || '';
+  }
+
+  function send(message) {
+    if (!socket || socket.readyState !== WebSocket.OPEN || !room) return false;
+    socket.send(JSON.stringify(message));
+    return true;
+  }
+
+  function refreshRoomView() {
+    if (!roomNode || !room) return;
+    roomNode.hidden = false;
+    panel.querySelector('[data-mp-setup]').hidden = true;
+    panel.querySelector('[data-mp-code]').textContent = room.code;
+    panel.querySelector('[data-mp-phase]').textContent = room.phase === 'playing'
+      ? 'Match in progress'
+      : room.phase === 'result' ? 'Match complete' : 'Waiting for players';
+    membersNode.replaceChildren();
+    members.forEach(function (member) {
+      var item = document.createElement('li');
+      item.textContent = member.name + (member.role === 'host' ? ' (host)' : '') +
+        (member.finished ? ' - finished' : '');
+      membersNode.appendChild(item);
+    });
+    renderScores();
+    startButton.hidden = role !== 'host';
+    startButton.disabled = members.length < 2 || room.phase === 'playing';
+  }
+
+  function handleMessage(message) {
+    if (message.t === 'joined') {
+      room = { code: message.code, game: message.game, phase: 'lobby' };
+      role = message.role;
+      members = message.players || [];
+      if (pendingJoin) {
+        pendingJoin.resolve(message);
+        pendingJoin = null;
+      }
+      updateInvite();
+      refreshRoomView();
+      emit('joined', message);
+      return;
+    }
+    if (message.t === 'room') {
+      room = { code: message.code, game: message.game, phase: message.phase };
+      members = message.players || [];
+      refreshRoomView();
+      emit('room', message);
+      return;
+    }
+    if (message.t === 'error') {
+      setError(message.message || 'The room request failed.');
+      if (pendingJoin) {
+        pendingJoin.reject(new Error(message.message || 'The room request failed.'));
+        pendingJoin = null;
+      }
+      emit('error', message);
+      return;
+    }
+    if (message.t === 'roomClosed') {
+      setError(message.message || 'The host left the room.');
+      leave(false);
+      emit('roomClosed', message);
+      return;
+    }
+    if (message.t === 'disconnect') {
+      setError(message.message || 'The room connection was lost.');
+      emit('disconnect', message);
+      return;
+    }
+    if (message.t === 'chat') appendChat(message.name, message.text);
+    if (message.t === 'start') {
+      room.phase = 'playing';
+      refreshRoomView();
+    }
+    if (message.t === 'finish') {
+      emit('playerFinish', message);
+    }
+    if (message.t === 'score') {
+      scores.set(message.id, { id: message.id, name: message.name, score: message.score });
+      renderScores();
+      emit('score', message);
+    }
+    if (message.t === 'event') emit('gameEvent', message);
+    emit(message.t, message);
+  }
+
+  function connect(intent) {
+    if (socket) leave(false);
+    var endpoint = serverInput.value.trim();
+    if (!validServerUrl(endpoint)) {
+      return Promise.reject(new Error('Enter the deployed wss:// multiplayer server URL.'));
+    }
+    closeByUser = false;
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      pendingJoin = {
+        resolve: function (message) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(message);
+        },
+        reject: function (error) {
+          settled = true;
+          clearTimeout(timer);
+          reject(error);
+        }
+      };
+      var timer = setTimeout(function () {
+        if (settled) return;
+        pendingJoin = null;
+        closeByUser = true;
+        if (socket) socket.close();
+        reject(new Error('The room server did not respond. Check its address and try again.'));
+      }, 15000);
+      try {
+        socket = new WebSocket(endpoint);
+      } catch (error) {
+        clearTimeout(timer);
+        pendingJoin = null;
+        reject(new Error('Could not open the multiplayer connection.'));
+        return;
+      }
+      socket.addEventListener('open', function () {
+        socket.send(JSON.stringify(intent));
+      });
+      socket.addEventListener('message', function (event) {
+        if (typeof event.data !== 'string' || event.data.length > 20000) return;
+        try {
+          var message = JSON.parse(event.data);
+          if (message && typeof message.t === 'string') handleMessage(message);
+        } catch (error) {
+          console.error('The room server sent an invalid message:', error);
+        }
+      });
+      socket.addEventListener('error', function () {
+        if (!settled && pendingJoin) {
+          pendingJoin.reject(new Error('Could not reach the multiplayer server.'));
+        }
+      });
+      socket.addEventListener('close', function () {
+        if (pendingJoin) pendingJoin.reject(new Error('The server closed before joining the room.'));
+        if (!closeByUser && room) {
+          emit('disconnect', { message: 'The room connection was closed.' });
+        }
+        socket = null;
+        room = null;
+        members = [];
+        scores.clear();
+        refreshRoomView();
+      });
+    });
+  }
+
+  function updateInvite() {
+    if (!inviteNode || !room) return;
+    var invite = new URL(location.href);
+    invite.searchParams.set('friendRoom', room.code);
+    invite.searchParams.set('friendGame', gameId);
+    invite.searchParams.set('friendServer', serverInput.value.trim());
+    inviteNode.value = invite.href;
+  }
+
+  function appendChat(name, text) {
+    var line = document.createElement('div');
+    var author = document.createElement('strong');
+    author.textContent = (name || 'Player') + ': ';
+    line.append(author, document.createTextNode(text || ''));
+    chatNode.appendChild(line);
+    while (chatNode.children.length > 30) chatNode.firstElementChild.remove();
+    chatNode.scrollTop = chatNode.scrollHeight;
+  }
+
+  function renderScores() {
+    if (!scoresNode) return;
+    scoresNode.replaceChildren();
+    scores.forEach(function (result) {
+      var line = document.createElement('li');
+      line.textContent = result.name + ': ' + result.score;
+      scoresNode.appendChild(line);
+    });
+  }
+
+  function leave(updateUi) {
+    var wasConnected = !!room;
+    closeByUser = true;
+    if (socket) {
+      if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ t: 'leave' }));
+      socket.close(1000, 'Left room');
+    }
+    socket = null;
+    room = null;
+    role = '';
+    members = [];
+    scores.clear();
+    if (roomNode) roomNode.hidden = true;
+    if (panel) panel.querySelector('[data-mp-setup]').hidden = false;
+    if (updateUi !== false) setError('');
+    if (wasConnected) emit('left', {});
+  }
+
+  function createRoom() {
+    setError('');
+    connect({ t: 'create', game: gameId, name: nameInput.value.trim() })
+      .then(function () { setError('Room created. Share the invite link with friends.'); })
+      .catch(function (error) { setError(error.message); });
+  }
+
+  function joinRoom(code) {
+    var roomCode = (code || codeInput.value).trim().toUpperCase();
+    if (!CODE_RE.test(roomCode)) {
+      setError('Enter the six-character room code.');
+      return;
+    }
+    setError('');
+    connect({ t: 'join', game: gameId, code: roomCode, name: nameInput.value.trim() })
+      .then(function () { setError('Joined the room.'); })
+      .catch(function (error) { setError(error.message); });
+  }
+
+  function createUi() {
+    var style = document.createElement('style');
+    style.textContent = [
+      '.ourlime-mp-button{position:fixed;right:14px;bottom:14px;z-index:9998;border:1px solid #45e6d2;border-radius:12px;padding:12px 16px;background:#102533;color:#9ffbed;font:700 14px system-ui;box-shadow:0 6px 24px #0008;cursor:pointer}',
+      '.ourlime-mp-panel{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:16px;background:#030916cc;color:#f5fbff;font:15px system-ui}',
+      '.ourlime-mp-panel[hidden],.ourlime-mp-room[hidden]{display:none}',
+      '.ourlime-mp-card{box-sizing:border-box;width:min(100%,440px);max-height:90dvh;overflow:auto;border:1px solid #49d9c8;border-radius:18px;padding:20px;background:#101b2c;box-shadow:0 18px 70px #000b}',
+      '.ourlime-mp-card h2{margin:0 0 12px}.ourlime-mp-card p{line-height:1.45}.ourlime-mp-card label{display:block;margin:10px 0 4px}',
+      '.ourlime-mp-card input,.ourlime-mp-card button{box-sizing:border-box;width:100%;min-height:42px;border-radius:9px;font:inherit}',
+      '.ourlime-mp-card input{border:1px solid #536a7c;padding:9px;background:#08121f;color:#fff}',
+      '.ourlime-mp-card button{margin-top:8px;border:1px solid #43ddca;background:#173846;color:#bdfff6;font-weight:700;cursor:pointer}',
+      '.ourlime-mp-card button:disabled{opacity:.5;cursor:not-allowed}.ourlime-mp-card button[data-mp-close]{border-color:#536a7c;background:#202b3c;color:#fff}',
+      '.ourlime-mp-card [role=status]{min-height:1.4em;color:#ffe08c}.ourlime-mp-card ol{padding-left:22px}',
+      '.ourlime-mp-invite-row{display:flex;gap:6px}.ourlime-mp-invite-row button{width:auto;min-width:100px;margin:0}',
+      '.ourlime-mp-invite-row input{min-width:0}.ourlime-mp-chat{max-height:110px;overflow:auto;padding:8px;background:#08121f;border-radius:8px}'
+    ].join('');
+    document.head.appendChild(style);
+
+    button = document.createElement('button');
+    button.className = 'ourlime-mp-button';
+    button.type = 'button';
+    button.textContent = 'Play with friends';
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.addEventListener('click', function () { panel.hidden = false; });
+    document.body.appendChild(button);
+
+    panel = document.createElement('section');
+    panel.className = 'ourlime-mp-panel';
+    panel.hidden = true;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', 'Play online with friends');
+    panel.innerHTML = '<div class="ourlime-mp-card"><h2>Play with friends</h2>' +
+      '<div data-mp-setup><p>Create a private room or join a friend’s room for this game.</p>' +
+      '<label for="ourlime-mp-server">Room server</label><input id="ourlime-mp-server" type="url" autocomplete="url" placeholder="wss://your-server.example/ws">' +
+      '<label for="ourlime-mp-name">Player name</label><input id="ourlime-mp-name" maxlength="20" autocomplete="nickname" value="Player">' +
+      '<button type="button" data-mp-create>Create room</button><label for="ourlime-mp-code">Friend’s room code</label>' +
+      '<input id="ourlime-mp-code" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="ABC234">' +
+      '<button type="button" data-mp-join>Join room</button></div>' +
+      '<div class="ourlime-mp-room" data-mp-room hidden><p>Room <strong data-mp-code></strong> · <span data-mp-phase></span></p>' +
+      '<ol data-mp-members></ol><h3>Scores</h3><ol data-mp-scores></ol><label for="ourlime-mp-invite">Invite link</label>' +
+      '<div class="ourlime-mp-invite-row"><input id="ourlime-mp-invite" data-mp-invite readonly><button type="button" data-mp-copy>Copy</button></div>' +
+      '<button type="button" data-mp-start hidden>Start match</button><h3>Room chat</h3>' +
+      '<div class="ourlime-mp-chat" data-mp-chat aria-live="polite"></div><label for="ourlime-mp-chat-input">Message</label>' +
+      '<input id="ourlime-mp-chat-input" maxlength="180"><button type="button" data-mp-send>Send</button>' +
+      '<button type="button" data-mp-leave>Leave room</button></div>' +
+      '<p data-mp-error role="status" aria-live="polite"></p><button type="button" data-mp-close>Close</button></div>';
+    document.body.appendChild(panel);
+
+    errorNode = panel.querySelector('[data-mp-error]');
+    roomNode = panel.querySelector('[data-mp-room]');
+    membersNode = panel.querySelector('[data-mp-members]');
+    scoresNode = panel.querySelector('[data-mp-scores]');
+    inviteNode = panel.querySelector('[data-mp-invite]');
+    startButton = panel.querySelector('[data-mp-start]');
+    chatNode = panel.querySelector('[data-mp-chat]');
+    serverInput = panel.querySelector('#ourlime-mp-server');
+    nameInput = panel.querySelector('#ourlime-mp-name');
+    codeInput = panel.querySelector('#ourlime-mp-code');
+    serverInput.value = window.OURLIME_ROOM_SERVER_URL ||
+      new URLSearchParams(location.search).get('friendServer') || '';
+
+    panel.querySelector('[data-mp-create]').addEventListener('click', createRoom);
+    panel.querySelector('[data-mp-join]').addEventListener('click', function () { joinRoom(); });
+    panel.querySelector('[data-mp-close]').addEventListener('click', function () { panel.hidden = true; });
+    panel.querySelector('[data-mp-leave]').addEventListener('click', function () { leave(true); });
+    panel.querySelector('[data-mp-copy]').addEventListener('click', function () {
+      inviteNode.select();
+      if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        setError('Copy the selected invite link.');
+        return;
+      }
+      navigator.clipboard.writeText(inviteNode.value)
+        .then(function () { setError('Invite link copied.'); })
+        .catch(function () { setError('Copy the invite link from the field above.'); });
+    });
+    startButton.addEventListener('click', function () {
+      var data = typeof window.ourlimeMultiplayerStartData === 'function'
+        ? window.ourlimeMultiplayerStartData()
+        : {};
+      if (!api.start(data)) {
+        setError('Could not start the match.');
+        return;
+      }
+      scores.clear();
+      renderScores();
+      room.phase = 'playing';
+      refreshRoomView();
+      emit('start', { id: null, data: data });
+    });
+    panel.querySelector('[data-mp-send]').addEventListener('click', function () {
+      var input = panel.querySelector('#ourlime-mp-chat-input');
+      var text = input.value.trim();
+      if (text && send({ t: 'chat', text: text })) input.value = '';
+    });
+    panel.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') panel.hidden = true;
+      if (event.key === 'Enter' && event.target === codeInput) joinRoom();
+    });
+    var params = new URLSearchParams(location.search);
+    var invitationCode = params.get('friendRoom');
+    if (invitationCode && params.get('friendGame') === gameId) {
+      panel.hidden = false;
+      codeInput.value = invitationCode;
+      joinRoom(invitationCode);
+    }
+  }
+
+  var api = {
+    get room() { return room; },
+    get role() { return role; },
+    get members() { return members.slice(); },
+    on: function (type, handler) {
+      (handlers[type] || (handlers[type] = [])).push(handler);
+      return function () {
+        handlers[type] = (handlers[type] || []).filter(function (item) { return item !== handler; });
+      };
+    },
+    start: function (data) { return send({ t: 'start', data: data || {} }); },
+    sendEvent: function (event, data) { return send({ t: 'event', event: event, data: data || {} }); },
+    reportScore: function (score, data) {
+      if (!room || typeof score !== 'number' || !Number.isFinite(score) || score < 0) return false;
+      scores.set('local', { id: 'local', name: nameInput.value.trim() || 'You', score: score });
+      renderScores();
+      return send({ t: 'score', score: score, data: data || {} });
+    },
+    finish: function (data) { return send({ t: 'finish', data: data || {} }); },
+    leave: function () { leave(true); }
+  };
+  window.OurlimeMultiplayer = api;
+
+  if (!gameId || !window.WebSocket || !document.body) return;
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', createUi, { once: true });
+  } else {
+    createUi();
+  }
+  window.addEventListener('pagehide', function () { leave(false); }, { once: true });
+})();

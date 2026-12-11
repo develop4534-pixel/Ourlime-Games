@@ -1104,6 +1104,11 @@ function endSession(reason) {
   Sfx.play('over');
   applySettings();
   go(S.RESULTS);
+  if (window.ourlimeOnlineRace && window.OurlimeMultiplayer) {
+    window.OurlimeMultiplayer.reportScore(st.score, { difficulty: key, correct: st.correct, accuracy: acc });
+    window.OurlimeMultiplayer.finish({ difficulty: key, score: st.score, accuracy: acc });
+    window.ourlimeOnlineRace = false;
+  }
   announce('Sprint complete. Score ' + st.score + '. ' + st.correct + ' correct of ' + st.attempted + '. Accuracy ' + acc + ' percent. ' + perf.msg + '.');
 }
 function pauseGame() {
@@ -1193,8 +1198,19 @@ window.SwitchSprint = {
   getState() { return { state, session }; },
   answer
 };
+window.ourlimeMultiplayerStartData = () => ({ difficulty: settings.difficulty });
+window.addEventListener('ourlime:mp:start', e => {
+  const difficulty = e.detail && e.detail.data && e.detail.data.difficulty;
+  if (!Object.prototype.hasOwnProperty.call(Engine.DIFFICULTY, difficulty)) return;
+  settings.difficulty = difficulty;
+  applySettings();
+  window.ourlimeOnlineRace = true;
+  startSession();
+});
+['left', 'disconnect', 'roomClosed'].forEach(type => window.addEventListener('ourlime:mp:' + type, () => { window.ourlimeOnlineRace = false; }));
 })();
 </script>
 
 <script src="../hub-return.js" defer></script>
-<script src="../voice-chat.js?v=20261121-2" defer></script></body></html>
+<script src="../voice-chat.js?v=20261121-2" defer></script>
+<script src="../online-room.js?v=20261121-3" defer></script></body></html>
