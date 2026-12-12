@@ -274,6 +274,7 @@
     var style = document.createElement('style');
     style.textContent = [
       '.ourlime-mp-button{position:fixed;right:14px;bottom:14px;z-index:9998;border:1px solid #45e6d2;border-radius:12px;padding:12px 16px;background:#102533;color:#9ffbed;font:700 14px system-ui;box-shadow:0 6px 24px #0008;cursor:pointer}',
+      '.ourlime-mp-button[hidden]{display:none}',
       '.ourlime-mp-panel{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:16px;background:#030916cc;color:#f5fbff;font:15px system-ui}',
       '.ourlime-mp-panel[hidden],.ourlime-mp-room[hidden]{display:none}',
       '.ourlime-mp-card{box-sizing:border-box;width:min(100%,440px);max-height:90dvh;overflow:auto;border:1px solid #49d9c8;border-radius:18px;padding:20px;background:#101b2c;box-shadow:0 18px 70px #000b}',
@@ -292,6 +293,7 @@
     button.className = 'ourlime-mp-button';
     button.type = 'button';
     button.textContent = 'Play with friends';
+    button.hidden = true;
     button.setAttribute('aria-haspopup', 'dialog');
     button.addEventListener('click', function () { panel.hidden = false; });
     document.body.appendChild(button);
@@ -376,6 +378,49 @@
       codeInput.value = invitationCode;
       joinRoom(invitationCode);
     }
+
+    var updateButtonVisibility = function () {
+      if (gameId === '7-tiny-planet-rescue') {
+        var game = window.__gamesOurlimeTinyPlanetRescueGame;
+        button.hidden = !(game && game.scene && game.scene.isActive('Menu'));
+      } else {
+        button.hidden = false;
+      }
+    };
+    var menuSceneEvents = null;
+    var menuStartPoll = null;
+    var handleMenuStart = function () { window.setTimeout(updateButtonVisibility, 0); };
+    var handleMenuShutdown = function () { button.hidden = true; };
+    var bindMenuSceneEvents = function () {
+      var game = window.__gamesOurlimeTinyPlanetRescueGame;
+      var scene = game && game.scene && game.scene.getScene('Menu');
+      if (!scene || !scene.events) return false;
+      menuSceneEvents = scene.events;
+      menuSceneEvents.on('start', handleMenuStart);
+      menuSceneEvents.on('shutdown', handleMenuShutdown);
+      updateButtonVisibility();
+      return true;
+    };
+    if (gameId === '7-tiny-planet-rescue' && !bindMenuSceneEvents()) {
+      var attempts = 0;
+      menuStartPoll = window.setInterval(function () {
+        attempts += 1;
+        if (bindMenuSceneEvents() || attempts >= 100) {
+          window.clearInterval(menuStartPoll);
+          menuStartPoll = null;
+        }
+      }, 100);
+    } else {
+      updateButtonVisibility();
+    }
+    window.addEventListener('resize', updateButtonVisibility);
+    window.addEventListener('pagehide', function () {
+      if (menuStartPoll !== null) window.clearInterval(menuStartPoll);
+      if (menuSceneEvents) {
+        menuSceneEvents.off('start', handleMenuStart);
+        menuSceneEvents.off('shutdown', handleMenuShutdown);
+      }
+    }, { once: true });
   }
 
   var api = {

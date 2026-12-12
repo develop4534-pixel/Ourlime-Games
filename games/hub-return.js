@@ -86,6 +86,46 @@
                 !element.closest(".ourlime-hub-modal") &&
                 isVisible(element) &&
                 window.getComputedStyle(element).pointerEvents !== "none");
+        const controlRects = controls.map((element) => element.getBoundingClientRect());
+        if (menuScene) {
+            const game = window.__gamesOurlimeTinyPlanetRescueGame;
+            const layout = window.__TPR__ && window.__TPR__.layout();
+            if (game && layout && layout.scale && layout.dpr) {
+                const canvasRect = game.canvas.getBoundingClientRect();
+                const scale = layout.scale / layout.dpr;
+                const collectButtons = (objects) => {
+                    for (const object of objects || []) {
+                        const options = object.opts;
+                        if (options && object.input && object.visible && typeof options.w === "number" && typeof options.h === "number") {
+                            let visible = true;
+                            for (let parent = object; parent; parent = parent.parentContainer) {
+                                if (parent.visible === false || parent.alpha !== undefined && parent.alpha < 0.05) {
+                                    visible = false;
+                                    break;
+                                }
+                            }
+                            if (visible) {
+                                const matrix = object.getWorldTransformMatrix();
+                                const width = options.w * Math.abs(matrix.scaleX) * scale;
+                                const height = options.h * Math.abs(matrix.scaleY) * scale;
+                                controlRects.push({
+                                    left: canvasRect.left + matrix.tx * scale - width / 2,
+                                    right: canvasRect.left + matrix.tx * scale + width / 2,
+                                    top: canvasRect.top + matrix.ty * scale - height / 2,
+                                    bottom: canvasRect.top + matrix.ty * scale + height / 2,
+                                });
+                            }
+                        }
+                        if (object.list) {
+                            collectButtons(object.list);
+                        }
+                    }
+                };
+                for (const scene of game.scene.getScenes(true)) {
+                    collectButtons(scene.children.list);
+                }
+            }
+        }
         let bestCandidate = candidates[0];
         let fewestOverlaps = Infinity;
 
@@ -108,8 +148,7 @@
             button.style.setProperty("transform", candidate.transform, "important");
             button.style.setProperty("top", candidate.top, "important");
             const rect = button.getBoundingClientRect();
-            const overlaps = controls.filter((element) => {
-                const control = element.getBoundingClientRect();
+            const overlaps = controlRects.filter((control) => {
                 return rect.left < control.right + 6 &&
                     rect.right + 6 > control.left &&
                     rect.top < control.bottom + 6 &&
@@ -139,6 +178,25 @@
         button.hidden = !menuVisible;
         menuWasVisible = menuVisible;
     };
+    let menuSceneEvents = null;
+    let menuStartPoll = null;
+    const handleMenuStart = () => window.setTimeout(updateButtonVisibility, 0);
+    const handleMenuShutdown = () => {
+        button.hidden = true;
+        menuWasVisible = false;
+    };
+    const bindMenuSceneEvents = () => {
+        const game = window.__gamesOurlimeTinyPlanetRescueGame;
+        const scene = game && game.scene && game.scene.getScene(menuScene);
+        if (!scene || !scene.events) {
+            return false;
+        }
+        menuSceneEvents = scene.events;
+        menuSceneEvents.on("start", handleMenuStart);
+        menuSceneEvents.on("shutdown", handleMenuShutdown);
+        updateButtonVisibility();
+        return true;
+    };
     const menuObserver = new MutationObserver((mutations) => {
         if (mutations.some(({ target }) =>
             target !== button &&
@@ -160,11 +218,24 @@
             positionButton();
         }
     });
-    const menuPoll = menuScene ? window.setInterval(updateButtonVisibility, 200) : null;
+    if (menuScene && !bindMenuSceneEvents()) {
+        let attempts = 0;
+        menuStartPoll = window.setInterval(() => {
+            attempts += 1;
+            if (bindMenuSceneEvents() || attempts >= 100) {
+                window.clearInterval(menuStartPoll);
+                menuStartPoll = null;
+            }
+        }, 100);
+    }
     window.addEventListener("pagehide", () => {
         menuObserver.disconnect();
-        if (menuPoll !== null) {
-            window.clearInterval(menuPoll);
+        if (menuStartPoll !== null) {
+            window.clearInterval(menuStartPoll);
+        }
+        if (menuSceneEvents) {
+            menuSceneEvents.off("start", handleMenuStart);
+            menuSceneEvents.off("shutdown", handleMenuShutdown);
         }
     }, { once: true });
 

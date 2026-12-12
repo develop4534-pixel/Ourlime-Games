@@ -70,9 +70,13 @@ body.g #hud,body.g #emo{display:flex}
 .pill.shield{padding:3px 8px;background:linear-gradient(#efffff,#9aeef4);color:#164c5b;border-color:#3398a5;box-shadow:0 3px 0 #176978;opacity:.72}
 .pill.shield.ready{opacity:1;box-shadow:0 3px 0 #176978,0 0 12px #9df9ff}
 .currency{display:inline-block;margin:8px auto;padding:5px 14px;border:2px solid #c8f05a;border-radius:20px;background:#103d2d;color:#e3ff88;font-size:18px;text-shadow:0 2px 0 #0008}
-#pz{pointer-events:auto;width:48px;height:48px;border-radius:50%;padding:0;font:inherit;font-size:22px;color:var(--ink);background:linear-gradient(#fff0a8,#f5a623);border:3px solid #b36b00;box-shadow:0 3px 0 #8a4a00;cursor:pointer}
+#pz{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:4px;width:48px;height:48px;border-radius:50%;padding:0;color:var(--ink);background:linear-gradient(#fff0a8,#f5a623);border:3px solid #b36b00;box-shadow:0 3px 0 #8a4a00;cursor:pointer}
+.pause-icon{display:flex;gap:4px}
+.pause-icon span{display:block;width:4px;height:17px;border-radius:2px;background:currentColor}
 #turn{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 62px);left:50%;transform:translateX(-50%);padding:3px 16px;border-radius:20px;border:3px solid #fff;display:none;font-size:clamp(14px,3.6vw,19px);z-index:5;pointer-events:none;text-shadow:0 2px 0 #0006}
 #mapHud{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 62px);transform:translateX(-50%);width:min(88vw,440px);padding:7px 12px 9px;border:2px solid #c8f05a;border-radius:16px;background:rgba(13,54,39,.92);box-shadow:0 3px 12px #0008;display:none;z-index:5;pointer-events:none}
+@media (orientation:landscape) and (max-height:600px){#mapHud{top:calc(max(10px,env(safe-area-inset-top)) + 130px);bottom:auto}}
+@media (orientation:landscape) and (max-height:430px){.sky-coin-hud.on{top:calc(max(10px,env(safe-area-inset-top)) + 210px);bottom:auto}}
 body.g #mapHud{display:block}
 .sky-coin-hud{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 128px);transform:translateX(-50%);display:none;align-items:center;gap:6px;padding:5px 12px;border:2px solid #ffe27a;border-radius:20px;background:rgba(35,51,62,.92);box-shadow:0 2px 9px #0008;color:#ffe27a;font-size:14px;z-index:6;pointer-events:none;white-space:nowrap}
 .sky-coin-hud.on{display:flex}
@@ -107,7 +111,7 @@ input[type=range]{padding:0;border:none;border-radius:999px;background:transpare
 #big{font-size:clamp(40px,12vw,64px);color:#fff;text-shadow:0 4px 0 #a85d00;margin:0}
 </style></head><body>
 <canvas id="c" role="application" aria-label="Bounce Buddies game. Tap or click to boost; Sky Adventure adds glide and charge controls."></canvas>
-<div id="hud"><div class="pill"><small>LEVEL</small><span id="hl">1</span></div><div class="pill" id="ht"><small>TIME</small><span id="htv">45</span></div><div class="pill"><small>SCORE</small><span id="hs">0</span></div><div class="pill shield" id="shieldHud" role="status" aria-label="Shield charges"><small>SHIELD</small><span id="shieldCount">0</span></div><button id="pz" aria-label="Pause">❚❚</button></div>
+<div id="hud"><div class="pill"><small>LEVEL</small><span id="hl">1</span></div><div class="pill" id="ht"><small>TIME</small><span id="htv">45</span></div><div class="pill"><small>SCORE</small><span id="hs">0</span></div><div class="pill shield" id="shieldHud" role="status" aria-label="Shield charges"><small>SHIELD</small><span id="shieldCount">0</span></div><button id="pz" aria-label="Pause"><span class="pause-icon" aria-hidden="true"><span></span><span></span></span></button></div>
 <div id="mapHud"><div class="map-meta"><span>MAP</span><span id="mapLeft">0 units to goal</span><span id="mapPercent">0%</span></div><div class="map-track" id="mapProgress" role="progressbar" aria-label="Progress to finish" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 percent"><span id="mapFill"></span><span id="rivalMarkers" aria-hidden="true"></span><span id="mapStart"></span><span id="mapMarker" aria-hidden="true">🍋</span><span id="mapFinish" aria-hidden="true">🏁</span></div></div>
 <div id="skyCoinHud" class="sky-coin-hud" aria-live="polite">✨ SKY COINS <span id="skyCoinCount">0</span>/<span id="skyCoinTotal">11</span> <span id="skyMagnetTimer"></span></div>
 <div id="turn"></div><div id="hint">TAP / CLICK: BOOST · HOLD: BRAKE</div>
