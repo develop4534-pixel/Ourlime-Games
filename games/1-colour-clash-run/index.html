@@ -1584,6 +1584,21 @@
           pointer-events: none;
         }
       }
+      @media (orientation: landscape) and (pointer: coarse),
+        (orientation: landscape) and (max-width: 700px) {
+        :root {
+          --mobile-control-dock-height: 0px;
+        }
+        body[data-screen="play"] #stage {
+          height: 100dvh;
+        }
+        body[data-screen="play"] #ctl {
+          inset: 0;
+          height: 100dvh;
+          border-top: 0;
+          background: transparent;
+        }
+      }
       @media (pointer: coarse), (max-width: 700px) {
         @keyframes mobile-action-float {
           0%,
@@ -1950,6 +1965,308 @@
       }
       [hidden] {
         display: none !important;
+      }
+      @media (orientation: landscape) and (max-height: 600px) {
+        body {
+          width: 100%;
+          height: 100vh;
+          height: 100dvh;
+          justify-content: flex-start;
+          overflow: hidden;
+        }
+        #stage {
+          width: 100vw;
+          height: 100dvh;
+          min-height: 0;
+          flex: 0 0 auto;
+          aspect-ratio: auto;
+          border-radius: 0;
+          outline: 0;
+          box-shadow: none;
+        }
+        canvas#cv {
+          object-fit: fill;
+        }
+        #ui {
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+          padding: max(8px, env(safe-area-inset-top, 0px))
+            max(8px, env(safe-area-inset-right, 0px))
+            max(8px, env(safe-area-inset-bottom, 0px))
+            max(8px, env(safe-area-inset-left, 0px));
+          font-size: clamp(12px, 2.4vh, 16px);
+        }
+        #hint {
+          display: none;
+        }
+        .welcome-panel {
+          display: grid;
+          grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+          grid-template-rows: repeat(5, max-content);
+          align-items: center;
+          gap: clamp(2px, 0.8vh, 5px);
+          width: min(100%, 900px);
+          max-width: 100%;
+          height: auto;
+          max-height: 100%;
+          overflow: hidden;
+          padding: clamp(4px, 1.4vh, 10px);
+        }
+        .welcome-panel h1 {
+          grid-column: 1;
+          grid-row: 1;
+          font-size: clamp(1.4rem, 6vh, 2.2rem);
+        }
+        .welcome-game-title {
+          grid-column: 1;
+          grid-row: 2;
+          margin: 0;
+          font-size: clamp(1rem, 4vh, 1.5rem);
+        }
+        .welcome-game-mark {
+          grid-column: 2;
+          grid-row: 1 / 6;
+          align-self: center;
+          width: min(100%, 250px);
+          max-height: calc(100dvh - 40px);
+          object-fit: contain;
+        }
+        .welcome-dots {
+          grid-column: 1;
+          grid-row: 3;
+          justify-self: center;
+        }
+        .welcome-start {
+          grid-column: 1;
+          grid-row: 4;
+          width: min(100%, 280px);
+          min-height: 44px;
+        }
+        .welcome-brand-row {
+          grid-column: 1;
+          grid-row: 5;
+        }
+        .welcome-logo {
+          width: min(45%, 125px);
+          max-height: 44px;
+          object-fit: contain;
+        }
+        body[data-screen="menu"] #ui .menu-panel {
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+          width: 100%;
+          height: 100%;
+          max-height: 100%;
+          overflow: hidden;
+          padding: 5px 8px;
+        }
+        #ui .menu-panel > h1 {
+          flex: 0 0 auto;
+          margin: 0;
+          font-size: clamp(1.1rem, 4vh, 1.6rem);
+        }
+        #ui .menu-panel > .xp-wallet {
+          display: none;
+        }
+        #ui .menu-layout {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: minmax(0, 1fr) auto auto;
+          height: 100%;
+          flex: 1 1 0;
+          gap: 3px;
+          min-height: 0;
+          overflow: hidden;
+        }
+        #ui .menu-intro,
+        #ui .menu-profiles,
+        #ui .menu-footer {
+          display: none;
+        }
+        #ui .menu-stepper {
+          display: block;
+          grid-column: 1;
+          grid-row: 1;
+          width: 100%;
+          height: 100%;
+          min-height: 0;
+          overflow: hidden;
+        }
+        #ui .menu-setup-step {
+          display: none;
+        }
+        #ui .menu-setup-step.active {
+          display: grid;
+          width: 100%;
+          height: 100%;
+          min-height: 0;
+          box-sizing: border-box;
+          align-content: stretch;
+          gap: 3px;
+          overflow: auto;
+          overscroll-behavior: contain;
+        }
+        #ui .menu-setup-step > .menu-section {
+          grid-column: auto;
+          min-height: 0;
+        }
+        #ui .setup-heading {
+          display: block;
+          grid-column: 1 / -1;
+          margin: 0;
+          color: #ffe281;
+          font-size: 0.95em;
+          text-align: center;
+        }
+        #ui .menu-setup-step.active[data-setup-step="0"] {
+          grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+          grid-template-rows: auto auto minmax(0, 1fr);
+        }
+        #ui .menu-setup-step.active[data-setup-step="0"] .menu-name {
+          grid-column: 1;
+          grid-row: 2;
+        }
+        #ui .menu-setup-step.active[data-setup-step="0"] .menu-palette {
+          grid-column: 1;
+          grid-row: 3;
+        }
+        #ui .menu-setup-step.active[data-setup-step="0"] .menu-hero {
+          grid-column: 2;
+          grid-row: 2 / 4;
+          max-height: 100%;
+          overflow-y: auto;
+        }
+        #ui .menu-setup-step.active[data-setup-step="1"] {
+          grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+          grid-template-rows: auto minmax(0, 1fr);
+        }
+        #ui .menu-setup-step.active[data-setup-step="1"] .menu-arena {
+          grid-column: 1;
+          grid-row: 2;
+        }
+        #ui .menu-setup-step.active[data-setup-step="1"] .menu-level {
+          grid-column: 2;
+          grid-row: 2;
+        }
+        #ui .menu-level .row {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        #ui .menu-level .row > button.o {
+          min-height: 34px;
+          padding: 2px;
+          font-size: 0.75em;
+          line-height: 1;
+        }
+        #ui .menu-setup-step.active[data-setup-step="2"] {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-template-rows: auto minmax(0, 1fr) auto auto;
+        }
+        #ui .menu-setup-step.active[data-setup-step="2"] .menu-mode {
+          grid-column: 1;
+          grid-row: 2;
+        }
+        #ui .menu-setup-step.active[data-setup-step="2"] .menu-trail {
+          grid-column: 2;
+          grid-row: 2;
+        }
+        #ui .menu-setup-step.active[data-setup-step="2"] .menu-room,
+        #ui .menu-setup-step.active[data-setup-step="2"] .menu-code {
+          grid-column: 1 / -1;
+          grid-row: 3;
+        }
+        #ui .menu-setup-step.active[data-setup-step="2"] .menu-settings {
+          grid-column: 1 / -1;
+          grid-row: 4;
+        }
+        #ui .menu-hero .row {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 2px;
+          margin: 0;
+        }
+        #ui .menu-hero .row > b {
+          grid-column: 1 / -1;
+        }
+        #ui .menu-hero canvas {
+          width: 28px;
+          height: 28px;
+        }
+        #ui .menu-hero .row > button.o {
+          min-width: 0;
+          min-height: 42px;
+          padding: 2px;
+          font-size: 0.72em;
+          line-height: 1;
+        }
+        #ui .menu-hero .avatar-progress {
+          display: none;
+        }
+        #ui .menu-name small {
+          display: none;
+        }
+        #ui .menu-palette .color-choice {
+          min-height: 28px;
+          padding: 1px;
+          font-size: 0.75em;
+        }
+        #ui .menu-actions {
+          grid-column: 1;
+          grid-row: 2;
+          justify-content: center;
+          gap: 4px;
+          margin: 0;
+          padding: 0;
+        }
+        #ui .menu-actions > button {
+          min-height: 32px;
+          margin: 0;
+          padding: 2px 8px;
+          font-size: 0.78em;
+        }
+        #ui .menu-actions > button.go {
+          display: none;
+        }
+        #ui .setup-nav {
+          display: grid;
+          grid-column: 1;
+          grid-row: 3;
+          position: static;
+          grid-template-columns: auto minmax(0, 1fr) auto;
+          gap: 4px;
+          margin: 0;
+          padding: 3px 2px;
+        }
+        #ui .setup-nav > button {
+          min-height: 36px;
+          padding: 2px 8px;
+          font-size: 0.8em;
+        }
+        #ui .setup-nav > span {
+          font-size: 0.75em;
+        }
+      }
+      @media (orientation: landscape) and (max-height: 600px) and (pointer: fine) and (min-width: 701px) {
+        body[data-screen="play"] #ctl {
+          display: none;
+        }
+        body[data-screen="play"] #hint {
+          position: fixed;
+          z-index: 5;
+          right: 12px;
+          bottom: 8px;
+          display: block;
+          max-width: min(55vw, 520px);
+          border-radius: 8px;
+          background: rgba(14, 19, 48, 0.82);
+          font-size: 11px;
+        }
+      }
+      @media (orientation: landscape) and (max-height: 600px) and (max-width: 560px) {
+        .welcome-game-mark {
+          width: min(100%, 165px);
+        }
       }
     </style>
 
@@ -2620,10 +2937,16 @@
         document.baseURI,
       );
       speedDrinkSprite.src = new URL("speed-drink-cutout.png", document.baseURI);
-      for (const [name, image] of Object.entries(pumpkinEnemySprites))
+      for (const [name, image] of Object.entries(pumpkinEnemySprites)) {
         image.addEventListener("error", () =>
           console.error(`Could not load Pumpkin Hollow ${name} sprite:`, image.src),
         );
+        if (typeof image.decode === "function")
+          image.decode().catch((error) => {
+            if (image.naturalWidth)
+              console.warn(`Could not decode Pumpkin Hollow ${name} sprite:`, error);
+          });
+      }
       speedDrinkSprite.addEventListener("error", () =>
         console.error("Could not load the speed drink sprite:", speedDrinkSprite.src),
       );
