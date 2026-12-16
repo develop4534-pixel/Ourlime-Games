@@ -1157,7 +1157,7 @@
         z-index: 5;
         left: auto;
         right: 1%;
-        top: max(68px, env(safe-area-inset-top, 0px));
+        top: max(56px, env(safe-area-inset-top, 0px));
         width: 5cqw;
         height: 5cqw;
         font-size: 2.4cqw;
@@ -1396,7 +1396,7 @@
         #pb {
           left: auto;
           right: max(12px, env(safe-area-inset-right, 0px));
-          top: max(72px, calc(env(safe-area-inset-top, 0px) + 60px));
+          top: max(56px, calc(env(safe-area-inset-top, 0px) + 44px));
           width: 44px;
           height: 44px;
           font-size: 20px;
@@ -1997,6 +1997,9 @@
           height: min(100dvh, calc(100vw * 540 / 800));
           aspect-ratio: 800 / 540;
         }
+        body[data-screen="play"] #pb {
+          top: max(8px, env(safe-area-inset-top, 0px));
+        }
         canvas#cv {
           object-fit: fill;
         }
@@ -2293,7 +2296,7 @@
         CAMERA_FOCUS_RATIO = 0.72,
         MOBILE_CAMERA_FOCUS_RATIO = 0.34,
         PLAYER_WIDTH_SCALE = 1.5,
-        MOBILE_PLAYER_WIDTH_SCALE = 2.2,
+        MOBILE_PLAYER_WIDTH_SCALE = 1.2,
         CORE_CAMERA_FOCUS_RATIO = 0.62,
         LEVEL_ROWS = 15,
         LEVEL_COUNT = 10,
@@ -4547,13 +4550,7 @@
           x.globalAlpha = 0.85;
           x.fillStyle = a.halloween === "pumpkin" ? "#ffe9a1" : "#d9d4ff";
           x.beginPath();
-          x.arc(
-            650,
-            112,
-            43,
-            0,
-            Math.PI * 2,
-          );
+          x.arc(650, 112, 43, 0, Math.PI * 2);
           x.fill();
           x.globalAlpha = 1;
           if (a.halloween === "pumpkin") {
@@ -4632,7 +4629,7 @@
         }
         ctx.globalAlpha = 0.88;
         ctx.fillStyle = "#090a12";
-        for (let bird = 0; bird < 7; bird++) {
+        for (let bird = 0; bird < (isMobileViewport ? 4 : 7); bird++) {
           const phase = bird * 2.17,
             speed = 38 + bird * 5,
             x = S.rm
@@ -4660,16 +4657,23 @@
           ctx.restore();
         }
         ctx.restore();
-        const trees = [
-          [-20, 0.92, 1.1],
-          [58, 0.66, 2.4],
-          [164, 0.84, 0.4],
-          [260, 0.58, 1.8],
-          [560, 0.62, 0.7],
-          [644, 0.87, 2.2],
-          [752, 0.7, 0.2],
-          [827, 0.98, 1.5],
-        ];
+        const trees = isMobileViewport
+          ? [
+              [-20, 0.92, 1.1],
+              [164, 0.84, 0.4],
+              [644, 0.87, 2.2],
+              [827, 0.98, 1.5],
+            ]
+          : [
+              [-20, 0.92, 1.1],
+              [58, 0.66, 2.4],
+              [164, 0.84, 0.4],
+              [260, 0.58, 1.8],
+              [560, 0.62, 0.7],
+              [644, 0.87, 2.2],
+              [752, 0.7, 0.2],
+              [827, 0.98, 1.5],
+            ];
         for (const [px, scale, phase] of trees) {
           ctx.save();
           ctx.translate(px, H + 8);
@@ -4706,7 +4710,7 @@
           ctx.save();
           ctx.translate(x, y);
           ctx.shadowColor = "#ff1a26";
-          ctx.shadowBlur = 10;
+          ctx.shadowBlur = isMobileViewport ? 0 : 10;
           ctx.fillStyle = "#ff2938";
           ctx.beginPath();
           ctx.ellipse(-7, -4, 3.4, 2.5, -0.18, 0, Math.PI * 2);
@@ -6107,7 +6111,11 @@ ${S.mode === "team" ? `<div class="menu-section menu-room"><div class="row"><b>R
           (S.mode === "team" || v < S.unlockedLevel)
         )
           S.level = v + 1;
-        else if (k === "mode") S.mode = ["solo", "race", "team"][v] || "solo";
+        else if (k === "mode") {
+          S.mode = ["solo", "race", "team"][v] || "solo";
+          if (S.mode !== "team")
+            S.level = Math.max(1, Math.min(S.level, S.unlockedLevel));
+        }
         else if (k === "bots") S.bots = BOTS[v];
         else if (k === "trail") S.trail = v;
         else if (k === "newcode") S.code = rndCode();
@@ -6841,6 +6849,7 @@ ${S.mode === "team" ? `<div class="menu-section menu-room"><div class="row"><b>R
         });
       }
       function startGame() {
+        S.level = Math.max(1, Math.min(S.level, S.unlockedLevel));
         aud();
         keys.l = keys.r = keys.j = 0;
         newGame();
@@ -8364,6 +8373,7 @@ ${done ? "" : '<button class="go" data-k="again">Play again</button>'}<button cl
       function drawMobileHUD() {
         const p = G.p,
           a = AR[G.ar],
+          rightHudOffset = window.innerWidth > window.innerHeight ? 80 : 0,
           left = Math.max(0, Math.ceil(ROUND - G.t)),
           clash = G.ph >= G.clashTime,
           clashCountdown = Math.max(0, Math.ceil(G.clashTime - G.ph)),
@@ -8371,9 +8381,9 @@ ${done ? "" : '<button class="go" data-k="again">Play again</button>'}<button cl
         txt("★ " + G.starCount + "/" + G.stars.length, 78, 74, 18, "#ffe06a", "center");
         txt("Score " + G.score, 217, 32, 27, "#fff", "center");
         txt("♥ " + G.hc + "/6", 420, 32, 27, "#ff8aa0", "center");
-        txt("HP", 620, 32, 18, "#e8dce3", "center");
+        txt("HP", 620 - rightHudOffset, 32, 18, "#e8dce3", "center");
         for (let i = 0; i < 3; i++) {
-          heart(650 + i * 17, 32, 7);
+          heart(650 - rightHudOffset + i * 17, 32, 7);
           ctx.fillStyle = i < G.hp ? "#ff526e" : "#514451";
           ctx.fill();
           ctx.strokeStyle = "#211a2c";
@@ -8399,7 +8409,7 @@ ${done ? "" : '<button class="go" data-k="again">Play again</button>'}<button cl
           );
         txt(
           p.pcd > 0 ? "🎨 " + Math.ceil(p.pcd) + "s" : "🎨 ready",
-          650,
+          650 - rightHudOffset,
           74,
           22,
           p.pcd > 0 ? "#d0d0e0" : "#fff",
@@ -8795,7 +8805,7 @@ ${done ? "" : '<button class="go" data-k="again">Play again</button>'}<button cl
           }
           if (G.bub[m.id]) bubble(m.x + 14, m.y - 38, G.bub[m.id].s);
         }
-        if (G.bub.me) bubble(p.x + 14, p.y - 38, G.bub.me.s);
+        if (G.bub.me) bubble(p.x + p.w / 2, p.y - 38, G.bub.me.s);
         for (const q of G.pings) {
           const f = 1 - q.t / 1.6;
           ctx.beginPath();
@@ -8816,8 +8826,8 @@ ${done ? "" : '<button class="go" data-k="again">Play again</button>'}<button cl
         if (!(p.inv > 0 && !S.rm && Math.floor(G.anim * 14) % 2))
           drawAv(
             ctx,
-            p.x + 14,
-            p.y + 30,
+            p.x + p.w / 2,
+            p.y + p.h,
             playerAvatar(),
             p.face,
             (1 - stretch + sk) * playerWidthScale(),
@@ -8831,7 +8841,7 @@ ${done ? "" : '<button class="go" data-k="again">Play again</button>'}<button cl
           ctx.globalAlpha = cl(p.emT * 2, 0, 1);
           ctx.fillText(
             p.emo,
-            p.x + 14,
+            p.x + p.w / 2,
             p.y - 18 - (S.rm ? 0 : (1.6 - p.emT) * 10),
           );
           ctx.globalAlpha = 1;
@@ -9047,7 +9057,12 @@ ${done ? "" : '<button class="go" data-k="again">Play again</button>'}<button cl
             G && scr !== "menu" && scr !== "lobby" ? G.ar : S.ar;
           const animateBackground =
             !S.rm && AR[backgroundArena].halloween === "pumpkin";
-          const frameInterval = 1000 / 60;
+          const frameInterval =
+            scr === "play" &&
+            isMobileViewport &&
+            AR[backgroundArena].halloween === "pumpkin"
+              ? 1000 / 30
+              : 1000 / 60;
           if (
             (scr === "play" && ts - lastDraw >= frameInterval) ||
             canvasDirty ||
