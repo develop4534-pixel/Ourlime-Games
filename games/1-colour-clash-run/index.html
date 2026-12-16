@@ -1589,8 +1589,13 @@
         :root {
           --mobile-control-dock-height: 0px;
         }
+        body[data-screen="play"] {
+          justify-content: center;
+        }
         body[data-screen="play"] #stage {
-          height: 100dvh;
+          width: min(100vw, calc(100dvh * 800 / 540));
+          height: min(100dvh, calc(100vw * 540 / 800));
+          aspect-ratio: 800 / 540;
         }
         body[data-screen="play"] #ctl {
           inset: 0;
@@ -1974,6 +1979,9 @@
           justify-content: flex-start;
           overflow: hidden;
         }
+        body[data-screen="play"] {
+          justify-content: center;
+        }
         #stage {
           width: 100vw;
           height: 100dvh;
@@ -1983,6 +1991,11 @@
           border-radius: 0;
           outline: 0;
           box-shadow: none;
+        }
+        body[data-screen="play"] #stage {
+          width: min(100vw, calc(100dvh * 800 / 540));
+          height: min(100dvh, calc(100vw * 540 / 800));
+          aspect-ratio: 800 / 540;
         }
         canvas#cv {
           object-fit: fill;
