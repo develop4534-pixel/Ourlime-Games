@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>Tiny Planet Rescue</title>
     <style>html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:#070b2a;width:100%;height:100%;height:100dvh;margin:0;padding:0;overflow:hidden}#game{width:100%;height:100%;height:100dvh;position:fixed;top:0;bottom:0;left:0;right:0;overflow:hidden}#game canvas{touch-action:none;display:block;position:absolute;top:0;left:0}#boot{color:#cfe8ff;letter-spacing:.08em;z-index:1;background:#070b2a;justify-content:center;align-items:center;font:600 18px system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Noto Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif;display:flex;position:fixed;top:0;bottom:0;left:0;right:0}</style>
-    <script type="module" crossorigin src="./assets/index-BwEPONcH.js?v=20261211-8"></script>
+    <script type="module" crossorigin src="./assets/index-BwEPONcH.js?v=20261215-2"></script>
   </head>
   <body>
     <div id="game"></div>
@@ -47,6 +47,180 @@
         attempts += 1;
         if (patched || attempts >= 100) window.clearInterval(timer);
       }, 100);
+    })();
+  </script>
+  <script>
+    (function () {
+      function nearestPressurePlate(sim) {
+        if (!sim || !sim.player || !Array.isArray(sim.switches)) return null;
+        var player = sim.playerCenter();
+        var nearest = null;
+        var nearestDistance = 72;
+        sim.switches.forEach(function (item) {
+          if (item.type !== 'plate') return;
+          var distance = Math.hypot(player.x - item.x, player.y - item.y);
+          if (distance <= nearestDistance) {
+            nearest = item;
+            nearestDistance = distance;
+          }
+        });
+        return nearest;
+      }
+
+      function patchLimeyFace(game) {
+        ['pl_head', 'pl_head_blink'].forEach(function (key) {
+          var texture = game.textures && game.textures.get(key);
+          if (!texture || texture._ourlimeFacePatched) return;
+          var canvas = texture.source[0].image;
+          if (!canvas || typeof canvas.getContext !== 'function' || canvas.width !== 88 || canvas.height !== 80) return;
+          var context = canvas.getContext('2d');
+          if (!context) return;
+          context.save();
+          context.setTransform(1, 0, 0, 1, 0, 0);
+          context.beginPath();
+          context.ellipse(44, 45, 23, 23, 0, 0, Math.PI * 2);
+          context.clip();
+
+          var face = context.createRadialGradient(35, 31, 2, 44, 45, 27);
+          face.addColorStop(0, '#d7f45a');
+          face.addColorStop(0.48, '#a7df1e');
+          face.addColorStop(1, '#75b916');
+          context.fillStyle = face;
+          context.fillRect(20, 21, 48, 48);
+
+          context.fillStyle = 'rgba(232,255,140,.7)';
+          context.beginPath();
+          context.ellipse(31, 32, 5, 2.2, -0.55, 0, Math.PI * 2);
+          context.fill();
+
+          context.strokeStyle = '#31550d';
+          context.lineWidth = 2.2;
+          context.lineCap = 'round';
+          context.lineJoin = 'round';
+          context.beginPath();
+          context.moveTo(26, 38);
+          context.quadraticCurveTo(32, 33.5, 41, 38);
+          context.moveTo(47, 38);
+          context.quadraticCurveTo(54, 33.5, 62, 38);
+          context.stroke();
+
+          if (key === 'pl_head_blink') {
+            context.strokeStyle = '#203d0b';
+            context.lineWidth = 2.8;
+            context.beginPath();
+            context.moveTo(27, 45);
+            context.quadraticCurveTo(34, 50, 41, 45);
+            context.moveTo(47, 45);
+            context.quadraticCurveTo(54, 50, 61, 45);
+            context.stroke();
+          } else {
+            context.fillStyle = '#fff';
+            [[34, 44], [54, 44]].forEach(function (eye) {
+              context.beginPath();
+              context.ellipse(eye[0], eye[1], 7.2, 8, 0, 0, Math.PI * 2);
+              context.fill();
+            });
+            context.fillStyle = '#172418';
+            [[35, 44.5], [53, 44.5]].forEach(function (pupil) {
+              context.beginPath();
+              context.ellipse(pupil[0], pupil[1], 1.8, 2.8, 0, 0, Math.PI * 2);
+              context.fill();
+            });
+            context.fillStyle = '#fff';
+            [[34, 42], [52, 42]].forEach(function (highlight) {
+              context.beginPath();
+              context.arc(highlight[0], highlight[1], 1.3, 0, Math.PI * 2);
+              context.fill();
+            });
+          }
+
+          context.fillStyle = '#6b9f13';
+          [[26, 51], [30, 53], [34, 51], [54, 51], [58, 53], [62, 51]].forEach(function (freckle) {
+            context.beginPath();
+            context.arc(freckle[0], freckle[1], 0.8, 0, Math.PI * 2);
+            context.fill();
+          });
+          context.strokeStyle = '#38520d';
+          context.lineWidth = 2;
+          context.beginPath();
+          context.moveTo(36, 56);
+          context.quadraticCurveTo(44, 61, 52, 56);
+          context.stroke();
+          context.restore();
+          texture.refresh();
+          texture._ourlimeFacePatched = true;
+        });
+      }
+
+      function patchPressurePlateDrop() {
+        var game = window.__gamesOurlimeTinyPlanetRescueGame;
+        if (!game || !game.scene) return;
+        patchLimeyFace(game);
+        var scene = game.scene.getScene('Game');
+        var sim = scene && scene.sim;
+        if (sim && !sim._ourlimePressurePlateDropPatched) {
+          var originalInteract = sim.doInteract;
+          var originalPrompt = sim.computePrompt;
+          sim.doInteract = function () {
+            var piece = this.carriedPiece;
+            var plate = piece && nearestPressurePlate(this);
+            if (piece && plate) {
+              piece.state = 'free';
+              piece.vx = 0;
+              piece.vy = 0;
+              piece.x = plate.x - piece.w / 2;
+              piece.y = plate.y - piece.h;
+              this.player.carrying = null;
+              this.emit({ type: 'putdown', pieceId: piece.id });
+              return;
+            }
+            return originalInteract.apply(this, arguments);
+          };
+          sim.computePrompt = function () {
+            originalPrompt.apply(this, arguments);
+            if (this.carriedPiece && nearestPressurePlate(this)) {
+              this.prompt.kind = 'plateDrop';
+            }
+          };
+          sim._ourlimePressurePlateDropPatched = true;
+        }
+
+        var ui = game.scene.getScene('UI');
+        if (ui && !ui._ourlimePressurePlatePromptPatched) {
+          var originalUpdatePrompt = ui.updatePrompt;
+          ui.updatePrompt = function () {
+            originalUpdatePrompt.apply(this, arguments);
+            var sim = this.game_ && this.game_.sim;
+            var refs = this.hudRefs;
+            if (!sim || !refs || !sim.carriedPiece || sim.prompt.kind !== 'plateDrop') {
+              this._ourlimePressurePlateLabel = null;
+              return;
+            }
+
+            var touch = this.app.touchControlsVisible();
+            var binding = this.app.save.data.settings.bindings.interact[0];
+            var key = binding.replace(/^Key|^Digit/, '').replace(/^Arrow/, '');
+            var label = (touch ? '' : '[' + key + '] ') + 'Drop on plate';
+            if (this._ourlimePressurePlateLabel === label && refs.promptTxt.text === label) return;
+            this._ourlimePressurePlateLabel = label;
+            refs.promptTxt.setText(label);
+
+            var width = Math.max(refs.promptTxt.width, refs.rotateHint.width) + 28;
+            refs.promptBg.clear();
+            refs.promptBg.fillStyle(0x070b2a, 0.4);
+            refs.promptBg.fillRoundedRect(-width / 2, -14, width, 34, 14);
+            refs.promptBg.fillStyle(0x10206a, 0.95);
+            refs.promptBg.fillRoundedRect(-width / 2, -17, width, 34, 14);
+            refs.promptBg.lineStyle(2, 0xf4c542, 1);
+            refs.promptBg.strokeRoundedRect(-width / 2, -17, width, 34, 14);
+            refs.promptTxt.setY(0);
+          };
+          ui._ourlimePressurePlatePromptPatched = true;
+        }
+      }
+
+      var timer = window.setInterval(patchPressurePlateDrop, 250);
+      window.addEventListener('pagehide', function () { window.clearInterval(timer); }, { once: true });
     })();
   </script>
   <script>

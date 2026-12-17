@@ -807,7 +807,7 @@
 
   // background / foreground: pause practice, probe the network, resume audio
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { if (S && S.mode === 'solo' && cur === 'game' && !anyOverlay()) doPause(); if (pad && pad.board.active) pad.lock(false); }
+    if (document.hidden) { if (S && S.mode === 'solo' && cur === 'game' && !anyOverlay()) doPause(); if (pad && pad.board.active) pad.lock(true); }
     else { AU.resume(); if (M) net.wake(); }
   });
   window.addEventListener('pagehide', function () { if (M && M.room) net.send('leave'); });

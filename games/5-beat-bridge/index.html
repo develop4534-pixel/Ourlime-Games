@@ -46,6 +46,12 @@ canvas#av{width:150px;height:150px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+@media (orientation:landscape) and (max-height:500px){
+  #menu{gap:4px;padding:6px 12px}
+  #menu h1{font-size:clamp(30px,7vh,36px);line-height:.82}
+  #menu p{font-size:11px;line-height:1.1}
+  #menu .btn{min-height:44px;padding:7px 16px;font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -57,7 +63,7 @@ canvas#av{width:150px;height:150px}
   <p>Tap the left or right side of the screen on each beat to land the notes and repair the bridge.</p>
   <p>Featuring Limey · Free to play · No purchases</p>
   <button class="btn" id="bSolo">Solo</button>
-  <button class="btn alt" id="bParty">Party mode</button>
+  <button class="btn alt" id="bParty">Multiplayer</button>
   <button class="btn" id="bCal">Calibrate timing</button>
   <button class="btn" id="bSet">Settings</button>
   <button class="btn" id="bHow">How to play</button>

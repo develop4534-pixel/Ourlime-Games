@@ -19,7 +19,11 @@
     };
     const pathSegments = window.location.pathname.split("/").filter(Boolean);
     const lastSegment = pathSegments[pathSegments.length - 1];
-    const gameSlug = lastSegment === "index.html" ? pathSegments[pathSegments.length - 2] : lastSegment;
+    const gameSlug = lastSegment === "index.html"
+        ? pathSegments[pathSegments.length - 2]
+        : lastSegment === "glitch-garden-standalone.html"
+            ? "8-glitch-garden"
+            : lastSegment;
     const menuSelector = menuSelectors[gameSlug];
     const menuScene = gameSlug === "7-tiny-planet-rescue" ? "Menu" : null;
     if (!menuSelector && !menuScene) {

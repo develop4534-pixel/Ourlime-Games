@@ -5,6 +5,11 @@
   var path = location.pathname.split('/').filter(Boolean);
   var gamesIndex = path.lastIndexOf('games');
   var gameId = gamesIndex >= 0 ? path[gamesIndex + 1] : '';
+  var useMultiplayerLabel = [
+    '7-tiny-planet-rescue',
+    '8-glitch-garden',
+    '9-switch-sprint'
+  ].indexOf(gameId) !== -1;
   var CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/;
   var room = null;
   var socket = null;
@@ -292,7 +297,7 @@
     button = document.createElement('button');
     button.className = 'ourlime-mp-button';
     button.type = 'button';
-    button.textContent = 'Play with friends';
+    button.textContent = useMultiplayerLabel ? 'Multiplayer' : 'Play with friends';
     button.hidden = true;
     button.setAttribute('aria-haspopup', 'dialog');
     button.addEventListener('click', function () { panel.hidden = false; });
@@ -303,8 +308,9 @@
     panel.hidden = true;
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-modal', 'true');
-    panel.setAttribute('aria-label', 'Play online with friends');
-    panel.innerHTML = '<div class="ourlime-mp-card"><h2>Play with friends</h2>' +
+    panel.setAttribute('aria-label', useMultiplayerLabel ? 'Multiplayer' : 'Play online with friends');
+    panel.innerHTML = '<div class="ourlime-mp-card"><h2>' +
+      (useMultiplayerLabel ? 'Multiplayer' : 'Play with friends') + '</h2>' +
       '<div data-mp-setup><p>Create a private room or join a friend’s room for this game.</p>' +
       '<label for="ourlime-mp-server">Room server</label><input id="ourlime-mp-server" type="url" autocomplete="url" placeholder="wss://your-server.example/ws">' +
       '<label for="ourlime-mp-name">Player name</label><input id="ourlime-mp-name" maxlength="20" autocomplete="nickname" value="Player">' +

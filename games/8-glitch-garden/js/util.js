@@ -96,6 +96,9 @@
     levelInfo: function (id) { return data.levels[id] || { done: false, bestScore: 0, bestStars: 0, bestCoins: 0 }; },
     complete: function (id, score, stars, coins) {
       var l = data.levels[id] || { done: false, bestScore: 0, bestStars: 0, bestCoins: 0 };
+      score = num(score, 0, 1e7, 0);
+      stars = num(stars, 0, 3, 0);
+      coins = num(coins, 0, 9999, 0);
       var newBest = score > l.bestScore;
       l.done = true;
       l.bestScore = Math.max(l.bestScore, score);

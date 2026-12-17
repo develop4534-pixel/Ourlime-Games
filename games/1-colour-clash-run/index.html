@@ -1929,6 +1929,9 @@
           width: 44px;
           height: 44px;
         }
+        body[data-screen="play"] .ctl-actions .ctl-jump {
+          display: block;
+        }
         body[data-screen="play"] .ctl-emote {
           margin: 0;
         }
@@ -2261,6 +2264,57 @@
         }
         #ui .setup-nav > span {
           font-size: 0.75em;
+        }
+        body[data-screen="end"] #ui {
+          overflow: hidden;
+          padding: max(2px, env(safe-area-inset-top, 0px))
+            max(2px, env(safe-area-inset-right, 0px))
+            max(2px, env(safe-area-inset-bottom, 0px))
+            max(2px, env(safe-area-inset-left, 0px));
+        }
+        body[data-screen="end"] #ui > .menu-panel {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-auto-rows: min-content;
+          align-content: center;
+          gap: clamp(1px, 0.4vh, 3px);
+          width: min(100%, 920px);
+          max-height: 100%;
+          overflow: hidden;
+          padding: clamp(2px, 0.6vh, 5px);
+          font-size: clamp(10px, 2vh, 13px);
+        }
+        body[data-screen="end"] #ui > .menu-panel > * {
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+        body[data-screen="end"] #ui > .menu-panel > h1,
+        body[data-screen="end"] #ui > .menu-panel > .congrats-message,
+        body[data-screen="end"] #ui > .menu-panel > .congrats-details {
+          grid-column: 1 / -1;
+          margin: 0;
+        }
+        body[data-screen="end"] #ui > .menu-panel > h1 {
+          font-size: clamp(1.2em, 3.4vh, 1.8em);
+        }
+        body[data-screen="end"] #ui .congrats-bonus {
+          margin: 0;
+          font-size: clamp(1.3em, 3.8vh, 1.8em);
+        }
+        body[data-screen="end"] #ui .character-xp-result,
+        body[data-screen="end"] #ui .congrats-details,
+        body[data-screen="end"] #ui .congrats-next {
+          margin: 0;
+        }
+        body[data-screen="end"] #ui .character-xp-result {
+          padding: 0.25em 0.4em;
+        }
+        body[data-screen="end"] #ui .congrats-next-button,
+        body[data-screen="end"] #ui > .menu-panel > button {
+          min-height: 32px;
+          margin: 0;
+          padding: 4px 8px;
+          font-size: 1em;
         }
       }
       @media (orientation: landscape) and (max-height: 600px) and (pointer: fine) and (min-width: 701px) {
@@ -5972,7 +6026,7 @@ ${seg(
 )}${seg("Level", Array.from({ length: LEVEL_COUNT }, (_, i) => `Level ${i + 1}`), S.level - 1, "level")}
 </section>
 <section class="menu-setup-step${menuStep === 2 ? " active" : ""}" data-setup-step="2"><h2 class="setup-heading">Game options</h2>
-${seg("Mode", ["Solo ghost run", "Race with bots", "Live team room"], S.mode === "team" ? 2 : S.mode === "race" ? 1 : 0, "mode")}${S.mode === "race" ? seg("Racers", BOTS.map(String), BOTS.indexOf(S.bots), "bots") : ""}${seg("Trail", TR, S.trail, "trail")}
+${seg("Mode", ["Solo ghost run", "Race with bots", "Multiplayer"], S.mode === "team" ? 2 : S.mode === "race" ? 1 : 0, "mode")}${S.mode === "race" ? seg("Racers", BOTS.map(String), BOTS.indexOf(S.bots), "bots") : ""}${seg("Trail", TR, S.trail, "trail")}
 ${S.mode === "team" ? `<div class="menu-section menu-room"><div class="row"><b>Room code or pairing link</b><input id="code" type="text" value="${S.code}" placeholder="Paste a pairing link or enter a code" aria-label="Room code or pairing link" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="o" data-k="create-room">Create room</button><button class="o" data-k="join-room">Join room</button></div><small>Create a room and send its pairing link, or paste a friend's link here. You can also enter a room code. Everyone must choose the same arena and level.</small><small id="room-form-error" role="status" hidden></small></div>` : S.mode === "race" ? `<div class="menu-section menu-code"><div class="row"><b>Race code</b><input id="code" maxlength="8" value="${S.code}" aria-label="Race code"><button class="o" data-k="newcode">New</button></div></div>` : ""}
 <div class="menu-section menu-settings"><div class="row"><button class="o${S.snd ? " on" : ""}" data-k="snd">Sound ${S.snd ? "on" : "off"}</button><button class="o${S.music ? " on" : ""}" data-k="music">Music ${S.music ? "on" : "off"}</button><button class="o${S.rm ? " on" : ""}" data-k="rm">Reduce motion ${S.rm ? "on" : "off"}</button></div><div class="row menu-volume"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="100" step="1" value="${S.volume}" aria-label="Master volume" aria-valuetext="${S.volume}%"><output id="volume-value" for="volume">${S.volume}%</output></div></div>
 <div class="menu-actions">${S.mode === "team" ? "" : `<button class="go menu-play-button${S.rm ? " reduced-motion" : ""}" data-k="start">${S.mode === "race" ? "Start race" : "Play"}</button>`}<button class="o" data-k="shop">🛒 Character shop (${avatarCart.size})</button><button class="o" data-k="how">How to play</button></div>

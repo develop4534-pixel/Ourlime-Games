@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   var EN = {
-    welcome: 'Welcome', howto: 'How to play', skip: 'Skip', play: 'Play', rooms: 'Rooms', settings: 'Settings', winner: 'Winner!', results: 'Results',
+    welcome: 'Welcome', howto: 'How to play', skip: 'Skip', play: 'Play', rooms: 'Multiplayer', settings: 'Settings', winner: 'Winner!', results: 'Results',
     again: 'Play again', create: 'Create room', join: 'Join room', private_note: 'Private rooms only. Share the code with friends to play together.',
     rounds: 'Rounds', timer: 'Timer', session_note: 'A full game takes about 2–4 minutes.', code: 'Room code', lobby: 'Lobby', ready: 'Ready', unready: 'Not ready', start: 'Start',
     character: 'Character', ok: 'OK', nick_note: 'Nicknames come from a safe list. No personal info needed.', audio: 'Audio', access: 'Accessibility', gameopts: 'Game',

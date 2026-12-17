@@ -77,6 +77,18 @@ body.g #hud,body.g #emo{display:flex}
 #mapHud{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 62px);transform:translateX(-50%);width:min(88vw,440px);padding:7px 12px 9px;border:2px solid #c8f05a;border-radius:16px;background:rgba(13,54,39,.92);box-shadow:0 3px 12px #0008;display:none;z-index:5;pointer-events:none}
 @media (orientation:landscape) and (max-height:600px){#mapHud{top:calc(max(10px,env(safe-area-inset-top)) + 130px);bottom:auto}}
 @media (orientation:landscape) and (max-height:430px){.sky-coin-hud.on{top:calc(max(10px,env(safe-area-inset-top)) + 210px);bottom:auto}}
+@media (orientation:landscape) and (max-height:500px){
+#menu{gap:4px;padding:4px 12px}
+#menu .card{padding:2px}
+#menu .premium-ribbon{margin-bottom:2px;padding:2px 6px;font-size:9px}
+#menu h1{font-size:clamp(26px,5.5vw,34px);line-height:.8}
+#menu>.card>p{font-size:11px;line-height:1.1;margin:2px 0}
+#menu .currency{margin:0 auto;padding:2px 8px;font-size:12px}
+#menu .btn{min-height:44px;margin-top:3px;padding:5px 8px;font-size:13px;border-width:2px}
+#menu .seg{margin:2px 0}
+#menu .seg .btn{margin:0;padding:4px 0;font-size:14px}
+#menu .audio-row{margin-top:0}
+}
 body.g #mapHud{display:block}
 .sky-coin-hud{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 128px);transform:translateX(-50%);display:none;align-items:center;gap:6px;padding:5px 12px;border:2px solid #ffe27a;border-radius:20px;background:rgba(35,51,62,.92);box-shadow:0 2px 9px #0008;color:#ffe27a;font-size:14px;z-index:6;pointer-events:none;white-space:nowrap}
 .sky-coin-hud.on{display:flex}
@@ -118,17 +130,17 @@ input[type=range]{padding:0;border:none;border-radius:999px;background:transpare
 <div id="emo"></div><div id="toast"></div>
 
 <section class="scr on" id="menu"><div class="card"><div class="premium-ribbon">✦ Premium edition · all worlds</div><h1>LIMEY<br>BUDDIES</h1><p>Bounce, race and beat every challenge!</p><div class="currency">🍋 Lime: <span id="limeTotal">0</span></div>
+<p style="margin-top:12px">Choose mode · 3 rivals in solo · party in multiplayer</p><div class="seg" id="seg"></div>
+<button class="btn" onclick="show('levels');buildLv()">▶ PLAY</button>
+<button class="btn sec" onclick="show('howto')">HOW TO PLAY</button>
+<button class="btn sec" onclick="show('ward');buildWard()">👕 WARDROBE</button>
+<div class="audio-row"><button class="btn sec" id="snd" onclick="toggleSnd()">🔊 SOUND ON</button><label class="volume-wrap" for="vol"><span>VOL</span><input id="vol" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume" oninput="setVolume(this.value)"></label></div>
 <div class="daily-card"><div class="daily-head"><span>✨ DAILY BOUNCE</span><span id="dailyReward">+20 🍋</span></div><p>Collect 8 stars in any level today.</p><div class="daily-meter" id="dailyProgress" role="progressbar" aria-label="Daily stars collected" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span class="daily-fill" id="dailyFill"></span></div><div class="daily-meta"><span id="dailyCount">0 / 8 stars</span><span id="dailyStatus">Reward ready</span></div><button class="btn" id="dailyAction" onclick="show('levels');buildLv()">▶ PLAY TODAY'S CHALLENGE</button></div>
 <div class="weekly-card"><div class="weekly-head"><span>🌙 WEEKLY QUESTS</span><span>FREE REWARDS</span></div>
 <div class="weekly-goal"><div class="weekly-goal-head"><span>Collect 20 stars</span><span id="weeklyStarsCount">0 / 20</span></div><div class="daily-meter" id="weeklyStarsProgress" role="progressbar" aria-label="Weekly stars collected" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><span class="daily-fill" id="weeklyStarsFill"></span></div><small id="weeklyStarsStatus">Reward: +30 Lime</small></div>
 <div class="weekly-goal"><div class="weekly-goal-head"><span>Win 3 levels</span><span id="weeklyWinsCount">0 / 3</span></div><div class="daily-meter" id="weeklyWinsProgress" role="progressbar" aria-label="Weekly levels won" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><span class="daily-fill" id="weeklyWinsFill"></span></div><small id="weeklyWinsStatus">Reward: +40 Lime</small></div>
 <div class="weekly-goal"><div class="weekly-goal-head"><span>Make 35 bounces</span><span id="weeklyBouncesCount">0 / 35</span></div><div class="daily-meter" id="weeklyBouncesProgress" role="progressbar" aria-label="Weekly bounces" aria-valuemin="0" aria-valuemax="35" aria-valuenow="0"><span class="daily-fill" id="weeklyBouncesFill"></span></div><small id="weeklyBouncesStatus">Reward: Meteor Halo +60 Lime</small></div>
-<p class="weekly-reset" id="weeklyReset">Resets Monday</p></div>
-<p style="margin-top:12px">Choose mode · 3 rivals in solo · party in multiplayer</p><div class="seg" id="seg"></div>
-<button class="btn" onclick="show('levels');buildLv()">▶ PLAY</button>
-<button class="btn sec" onclick="show('howto')">HOW TO PLAY</button>
-<button class="btn sec" onclick="show('ward');buildWard()">👕 WARDROBE</button>
-<div class="audio-row"><button class="btn sec" id="snd" onclick="toggleSnd()">🔊 SOUND ON</button><label class="volume-wrap" for="vol"><span>VOL</span><input id="vol" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume" oninput="setVolume(this.value)"></label></div></div></section>
+<p class="weekly-reset" id="weeklyReset">Resets Monday</p></div></div></section>
 
 <section class="scr" id="howto"><div class="card"><h2>How to Play</h2>
 <p><b>Goal:</b> bounce from platform to platform and reach the finish before time runs out.</p>

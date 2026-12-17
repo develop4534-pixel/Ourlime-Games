@@ -19,7 +19,7 @@ A 2D platform adventure (HTML5 Canvas + vanilla JavaScript, no dependencies, no 
 ## Screens
 Welcome, Main Menu (Play, Levels, Characters, How to Play, Settings, Credits), Level Select with locks, Gameplay + HUD, Pause, Victory, Game Over.
 Play as Limey, the white-and-blue garden robot, and unlock two free robot styles by completing Sunny Garden and Floating Islands. Stomp Glitch Mites from above to defeat them and earn points; side contact still hurts.
-Levels: Sunny Garden, Floating Islands, Glitch Wilderness (unlocked in order; progress and character choice are saved in localStorage). Multiplayer rooms are not included in this single-player release.
+Levels: Sunny Garden, Floating Islands, Glitch Wilderness (unlocked in order; progress and character choice are saved in localStorage). The Ourlime-hosted version also supports private online score rooms: each player runs the same level and compares scores; gameplay is not synchronized live. A deployed WebSocket room server is required.
 
 ## Files
 - `index.html`, `css/style.css` – screens and the wood-and-vine UI kit
