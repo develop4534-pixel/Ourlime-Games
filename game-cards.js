@@ -182,7 +182,7 @@ const setupLobbyBassEffect = async () => {
         resumeLobbyAudio();
 
         if (!lobbyMusicBuffer) {
-            const response = await fetch("games/3-bounce-buddie/travi.mp3");
+            const response = await fetch("games/3-bounce-buddie/travis.mp3");
             if (!response.ok) throw new Error(`Lobby music load failed: ${response.status}`);
             lobbyMusicBuffer = await lobbyAudioContext.decodeAudioData(await response.arrayBuffer());
         }
@@ -389,7 +389,7 @@ document.addEventListener("visibilitychange", () => {
         resumeLobbyAudio();
     }
 });
-document.addEventListener("pointerdown", resumeLobbyAudio, { once: true });
-document.addEventListener("keydown", resumeLobbyAudio, { once: true });
+document.addEventListener("pointerdown", resumeLobbyAudio);
+document.addEventListener("keydown", resumeLobbyAudio);
 animateLobbyBassEffect();
 

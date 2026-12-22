@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>Tiny Planet Rescue</title>
     <style>html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:#070b2a;width:100%;height:100%;height:100dvh;margin:0;padding:0;overflow:hidden}#game{width:100%;height:100%;height:100dvh;position:fixed;top:0;bottom:0;left:0;right:0;overflow:hidden}#game canvas{touch-action:none;display:block;position:absolute;top:0;left:0}#boot{color:#cfe8ff;letter-spacing:.08em;z-index:1;background:#070b2a;justify-content:center;align-items:center;font:600 18px system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Noto Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif;display:flex;position:fixed;top:0;bottom:0;left:0;right:0}</style>
-    <script type="module" crossorigin src="./assets/index-BwEPONcH.js?v=20261215-2"></script>
+    <script type="module" crossorigin src="./assets/index-BwEPONcH.js?v=20261221-8"></script>
   </head>
   <body>
     <div id="game"></div>
@@ -65,6 +65,226 @@
           }
         });
         return nearest;
+      }
+
+      var dropDownHeld = false;
+      window.addEventListener('keydown', function (event) {
+        if (event.code === 'ArrowDown' || event.code === 'KeyS') dropDownHeld = true;
+      }, true);
+      window.addEventListener('keyup', function (event) {
+        if (event.code === 'ArrowDown' || event.code === 'KeyS') dropDownHeld = false;
+      }, true);
+
+      function canDropThrough(sim, player) {
+        if (!player.onGround || player.gravSign < 0) return false;
+        var row = Math.floor((player.y + player.h + 1) / 40);
+        var firstColumn = Math.floor(player.x / 40);
+        var lastColumn = Math.floor((player.x + player.w - 1) / 40);
+        var tiles = sim.level.tiles;
+        for (var column = firstColumn; column <= lastColumn; column++) {
+          if (tiles[row * sim.level.cols + column] === 2) return true;
+        }
+        return (sim.dyn || []).some(function (platform) {
+          return platform.oneWay
+            && player.x < platform.x + platform.w
+            && player.x + player.w > platform.x
+            && Math.abs(player.y + player.h - platform.y) <= 2;
+        });
+      }
+
+      function isAtGeyserBase(sim, geyser, creature) {
+        var jet = sim.geyserJet(geyser);
+        return creature.x < jet.x + jet.w
+            && creature.x + creature.w > jet.x
+            && Math.abs(creature.y + creature.h - jet.y - jet.h) <= 12;
+      }
+
+      function patchGameplay(sim, scene) {
+        if (!sim) return;
+        if (!sim._ourlimeDropThroughPatched) {
+          var originalStep = sim.step;
+          sim.step = function (input) {
+            if (dropDownHeld && !this._ourlimeDropDownWasHeld && canDropThrough(this, this.player)) {
+              this.player.y += 3;
+              this.player.vy = 120;
+              this.player.onGround = false;
+              this.player.coyoteT = 0;
+              this.player.groundOwner = null;
+            }
+            this._ourlimeDropDownWasHeld = dropDownHeld;
+            return originalStep.call(this, input);
+          };
+          sim._ourlimeDropThroughPatched = true;
+        }
+
+        if (scene && scene.pieceViews && !sim._ourlimeBridgeLengthsPatched) {
+          sim.pieces.forEach(function (piece) {
+            if (piece.kind !== 'bridge') return;
+            var view = scene.pieceViews.get(piece.id);
+            if (!view || !view.icon) return;
+            var scaleX = view.icon.scaleX;
+            var scaleY = view.icon.scaleY;
+            view.icon.setDisplaySize(piece.size * 40 * scaleX, 30 * scaleY);
+            view.dots.forEach(function (dot, index) {
+              dot.setX((index - (view.dots.length - 1) / 2) * 40 * scaleX);
+            });
+          });
+          sim._ourlimeBridgeLengthsPatched = true;
+        }
+
+        if (!sim._ourlimeLeftBoundaryPatched) {
+          var originalCollect = sim.collect;
+          sim.collect = function (rect, obstacles) {
+            var result = originalCollect.call(this, rect, obstacles);
+            for (var index = obstacles.length - 1; index >= 0; index--) {
+              var obstacle = obstacles[index];
+              var currentPet = this._ourlimeCurrentCreature;
+              if (obstacle.owner === null && obstacle.x < 0 && obstacle.w === 200
+                  && obstacle.h > this.level.height) {
+                obstacles.splice(index, 1);
+              }
+            }
+            return result;
+          };
+          sim._ourlimeLeftBoundaryPatched = true;
+        }
+
+        if (sim.level.def.id === '2-1' && !sim._ourlimeFerryTimingPatched) {
+          var ferry = sim.movers.find(function (mover) { return mover.id === 'ferry'; });
+          if (ferry) {
+            ferry.period = 8;
+            sim._ourlimeFerryTimingPatched = true;
+          }
+        }
+
+        if (!sim._ourlimeCenteredPetsPatched) {
+          var originalUpdateCreatureForCentering = sim.updateCreature;
+          sim.updateCreature = function (creature) {
+            var waitingGeyser = creature._ourlimeWaitingGeyser;
+            if (waitingGeyser) {
+              if (waitingGeyser.disabled) {
+                creature._ourlimeWaitingGeyser = null;
+              } else if (waitingGeyser.active) {
+                var activeJet = this.geyserJet(waitingGeyser);
+                var hitByGeyser = creature.x < activeJet.x + activeJet.w
+                  && creature.x + creature.w > activeJet.x
+                  && creature.y < activeJet.y + activeJet.h
+                  && creature.y + creature.h > activeJet.y;
+                creature._ourlimeWaitingGeyser = null;
+                if (hitByGeyser && creature.invuln <= 0) {
+                  this.bubbleCreature(creature);
+                  return;
+                }
+              } else if (creature.onGround && Math.abs(creature.vx) < 4
+                  && isAtGeyserBase(this, waitingGeyser, creature)) {
+                return;
+              } else {
+                creature._ourlimeWaitingGeyser = null;
+              }
+            }
+            if (!creature._ourlimeWaitingGeyser && creature.onGround
+                && Math.abs(creature.vx) < 4 && creature.invuln <= 0) {
+              var idleGeyser = this.geysers.find(function (geyser) {
+                return !geyser.disabled && !geyser.active
+                  && isAtGeyserBase(this, geyser, creature);
+              }, this);
+              if (idleGeyser) {
+                creature._ourlimeWaitingGeyser = idleGeyser;
+                return;
+              }
+            }
+
+            if (creature.mode === 'rescued') creature.rescueT = 0;
+            var destinations = this._ourlimePetDestinations || {};
+            var station = creature._ourlimeRescueStation || destinations[creature.kind];
+            if (!station) {
+              var centerX = creature.x + creature.w / 2;
+              station = this.level.stations.find(function (candidate) {
+                return centerX > candidate.x && centerX < candidate.x + candidate.w;
+              });
+            }
+
+            var previousCreature = this._ourlimeCurrentCreature;
+            this._ourlimeCurrentCreature = creature;
+            var result;
+            try {
+              result = originalUpdateCreatureForCentering.call(this, creature);
+            } finally {
+              this._ourlimeCurrentCreature = previousCreature;
+            }
+            if (creature.mode !== 'rescued' || !station) return result;
+
+            creature._ourlimeRescueStation = station;
+            creature.rescueT = 0;
+            var group = this.creatures.filter(function (pet) {
+              return pet.mode === 'rescued' && pet._ourlimeRescueStation === station;
+            });
+            var spacing = creature.w + 6;
+            var firstX = station.x + station.w / 2 - (group.length * spacing - 6) / 2;
+            group.forEach(function (pet, index) {
+              pet.x = firstX + index * spacing;
+              pet.y = station.y + station.h - pet.h;
+              pet.vx = 0;
+              pet.vy = 0;
+              pet.onGround = true;
+            });
+            return result;
+          };
+          sim._ourlimeCenteredPetsPatched = true;
+        }
+
+        if (sim._ourlimePetDestinationsPatched || sim.level.def.id !== '2-1') return;
+        var leftPet = sim.creatures.find(function (creature) { return creature.kind === 1; });
+        var rightPet = sim.creatures.find(function (creature) { return creature.kind === 4; });
+        if (!leftPet || !rightPet || !sim.level.stations.length) return;
+
+        var rightStation = sim.level.stations[0];
+        var leftStation = { x: 1000, y: 280, w: 120, h: 80 };
+        sim.level.stations.push(leftStation);
+        sim._ourlimePetDestinations = { 1: leftStation, 4: rightStation };
+        var originalUpdateCreature = sim.updateCreature;
+        sim.updateCreature = function (creature) {
+          var destination = this._ourlimePetDestinations[creature.kind];
+          if (!destination) return originalUpdateCreature.call(this, creature);
+          var stations = this.level.stations;
+          this.level.stations = [destination];
+          try {
+            return originalUpdateCreature.call(this, creature);
+          } finally {
+            this.level.stations = stations;
+          }
+        };
+        sim._ourlimePetDestinationsPatched = true;
+
+        if (!scene || scene._ourlimePetStationArtAdded) return;
+        var stationImage = scene.children.list.find(function (child) {
+          return child.texture && child.texture.key === 'station';
+        });
+        var scale = stationImage ? stationImage.scaleX : 1;
+        var centerX = leftStation.x + leftStation.w / 2;
+        var bottomY = leftStation.y + leftStation.h;
+        scene.add.image(centerX, bottomY - 73, 'station').setOrigin(0.5, 0).setScale(scale).setDepth(9);
+        var ring = scene.add.image(centerX, bottomY - 6, 'ring')
+          .setScale(scale * 3, scale * 0.9).setTint(0x74f4a6).setAlpha(0.7).setDepth(8);
+        if (Array.isArray(scene.stationRings)) scene.stationRings.push(ring);
+        scene.add.text(centerX, leftStation.y - 30, 'BLOBBO ONLY', {
+          fontFamily: 'Fredoka',
+          fontSize: '14px',
+          fontStyle: 'bold',
+          color: '#baffce',
+          stroke: '#070b2a',
+          strokeThickness: 4
+        }).setOrigin(0.5).setDepth(20);
+        var rightCenterX = rightStation.x + rightStation.w / 2;
+        scene.add.text(rightCenterX, rightStation.y - 30, 'ZING ONLY', {
+          fontFamily: 'Fredoka',
+          fontSize: '14px',
+          fontStyle: 'bold',
+          color: '#ffe28a',
+          stroke: '#070b2a',
+          strokeThickness: 4
+        }).setOrigin(0.5).setDepth(20);
+        scene._ourlimePetStationArtAdded = true;
       }
 
       function patchLimeyFace(game) {
@@ -158,6 +378,7 @@
         patchLimeyFace(game);
         var scene = game.scene.getScene('Game');
         var sim = scene && scene.sim;
+        patchGameplay(sim, scene);
         if (sim && !sim._ourlimePressurePlateDropPatched) {
           var originalInteract = sim.doInteract;
           var originalPrompt = sim.computePrompt;
@@ -253,6 +474,66 @@
     ['left', 'disconnect', 'roomClosed'].forEach(function (type) {
       window.addEventListener('ourlime:mp:' + type, function () { window.ourlimeOnlineRace = false; });
     });
+  </script>
+  <script>
+    (function () {
+      var attempts = 0;
+      var timer = window.setInterval(function () {
+        var game = window.__gamesOurlimeTinyPlanetRescueGame;
+        var menu = game && game.scene && game.scene.getScene('Menu');
+        if (!game || !menu) {
+          attempts += 1;
+          if (attempts >= 100) {
+            window.clearInterval(timer);
+            console.error('Tiny Planet Rescue menu did not initialize.');
+          }
+          return;
+        }
+
+        window.clearInterval(timer);
+        if (menu._ourlimeMapPlanetPatched) return;
+
+        function applyMap(scene) {
+          if (!game.textures.exists('ourlime_map_globe') || !scene.spin) return;
+          var globe = scene.spin.list.find(function (child) {
+            return child.texture && child.texture.key === 'tiny_planet';
+          });
+          if (!globe) return;
+          globe.setTexture('ourlime_map_globe');
+          var clouds = scene.spin.list.find(function (child) {
+            return child.texture && child.texture.key === 'planet_clouds';
+          });
+          if (clouds) clouds.setVisible(false);
+        }
+
+        var originalBuild = menu.build;
+        menu.build = function () {
+          var result = originalBuild.apply(this, arguments);
+          applyMap(this);
+          return result;
+        };
+        menu._ourlimeMapPlanetPatched = true;
+
+        if (game.textures.exists('ourlime_map_globe')) {
+          applyMap(menu);
+          return;
+        }
+        var image = new Image();
+        image.onload = function () {
+          game.textures.addImage('ourlime_map_globe', image);
+          if (!game.textures.exists('ourlime_map_globe')) {
+            console.error('Tiny Planet Rescue could not create the map globe texture.');
+            return;
+          }
+          applyMap(menu);
+        };
+        image.onerror = function () {
+          console.error('Unable to load the map globe image: ' + image.src);
+        };
+        image.src = new URL('./map-globe.png', window.location.href).href;
+      }, 100);
+      window.addEventListener('pagehide', function () { window.clearInterval(timer); }, { once: true });
+    })();
   </script>
   <script src="../online-room.js?v=20261211-2" defer></script></body>
 </html>
