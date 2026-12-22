@@ -339,10 +339,19 @@ const startLobbyMusic = () => {
     setupLobbyBassEffect();
 };
 
+const unlockLobbyMusic = () => {
+    if (!lobbyMusicMuted && !lobbyMusicSource) {
+        setupLobbyBassEffect();
+    }
+    resumeLobbyAudio();
+};
+
 const updateLobbyMusicButton = () => {
     const button = document.querySelector("#lobby-music-toggle");
     if (!button) return;
-    button.textContent = lobbyMusicEnabled ? "♫ Mute music" : "♫ Enable music";
+    button.textContent = lobbyMusicEnabled
+        ? "♫ Mute music"
+        : lobbyMusicMuted ? "♫ Enable music" : "♫ Tap screen for music";
     button.setAttribute("aria-pressed", String(lobbyMusicEnabled));
 };
 
@@ -389,7 +398,7 @@ document.addEventListener("visibilitychange", () => {
         resumeLobbyAudio();
     }
 });
-document.addEventListener("pointerdown", resumeLobbyAudio);
-document.addEventListener("keydown", resumeLobbyAudio);
+document.addEventListener("pointerdown", unlockLobbyMusic);
+document.addEventListener("keydown", unlockLobbyMusic);
 animateLobbyBassEffect();
 
