@@ -340,11 +340,11 @@
     var skin = GG.characters[g.character] || GG.characters[0];
     var move = p.grounded ? Math.min(1, Math.abs(p.vx) / GG.PHYS.RUN) : 0;
     var run = move > 0.04, ph = p.anim, air = !p.grounded;
-    var step = run ? Math.sin(ph) * move : air ? Math.sin(t * 7) * 0.35 : Math.sin(t * 2.5) * 0.1;
-    var bob = run ? Math.abs(Math.sin(ph)) * 0.75 * move : Math.sin(t * 3) * 0.45;
-    var arm = run ? Math.sin(ph) * 4.5 * move : air ? Math.sin(t * 7) * 3 : Math.sin(t * 2.5) * 1.6;
-    var liftLeft = run ? Math.max(0, Math.cos(ph)) * 3 * move : air ? 1.2 + Math.max(0, Math.sin(t * 7)) : Math.max(0, Math.sin(t * 2.5)) * 0.5;
-    var liftRight = run ? Math.max(0, -Math.cos(ph)) * 3 * move : air ? 1.2 + Math.max(0, -Math.sin(t * 7)) : Math.max(0, -Math.sin(t * 2.5)) * 0.5;
+    var step = run ? Math.sin(ph) * 2.2 * move : air ? Math.sin(t * 7) * 0.35 : Math.sin(t * 2.5) * 0.1;
+    var bob = run ? Math.abs(Math.sin(ph)) * 1.5 * move : Math.sin(t * 3) * 0.45;
+    var arm = run ? Math.sin(ph) * 6 * move : air ? Math.sin(t * 7) * 3 : Math.sin(t * 2.5) * 1.6;
+    var liftLeft = run ? Math.max(0, Math.cos(ph)) * 6 * move : air ? 1.2 + Math.max(0, Math.sin(t * 7)) : Math.max(0, Math.sin(t * 2.5)) * 0.5;
+    var liftRight = run ? Math.max(0, -Math.cos(ph)) * 6 * move : air ? 1.2 + Math.max(0, -Math.sin(t * 7)) : Math.max(0, -Math.sin(t * 2.5)) * 0.5;
     var cx = p.x + p.w / 2, fy = p.y + p.h, shell;
 
     ctx.save(); ctx.translate(cx, fy);
@@ -361,8 +361,8 @@
     ctx.strokeStyle = skin.outline; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(-4, -7); ctx.lineTo(leftFootX, leftFootY - 1); ctx.moveTo(4, -7); ctx.lineTo(rightFootX, rightFootY - 1); ctx.stroke();
     ctx.strokeStyle = skin.body; ctx.lineWidth = 2.3; ctx.stroke();
-    drawBoot(leftFootX, leftFootY, -0.12 + step * 0.08);
-    drawBoot(rightFootX, rightFootY, 0.12 - step * 0.08);
+    drawBoot(leftFootX, leftFootY, -0.12 + step * 0.12);
+    drawBoot(rightFootX, rightFootY, 0.12 - step * 0.12);
 
     drawArm(-1); drawArm(1);
     ctx.fillStyle = skin.panel; ctx.strokeStyle = skin.outline; ctx.lineWidth = 1.1;

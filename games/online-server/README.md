@@ -24,6 +24,15 @@ ALLOWED_ORIGINS=https://develop4534-pixel.github.io
 
 The public connection URL will be `wss://<your-service-host>/ws`. Do not put credentials in the static site. Configure this URL in the browser client when it is integrated into the games.
 
+## Player connection steps
+
+1. The host opens the game's **Multiplayer** menu, enters the deployed room-server URL and a player name, then selects **Create room**.
+2. The host shares the generated invite link or six-character room code.
+3. The other player opens that invite link, or enters the same server URL and room code in the same game, then selects **Join room**. A valid code joins the room automatically; the host does not need to approve the request.
+4. Once the other player appears in the room, the host selects **Start match**.
+
+Invite links include the room code, game ID, and server URL. Without a deployed public `wss://` service, players cannot connect over the internet.
+
 ## Client integration status
 
 The shared room panel and friend invites are connected to Lime Link, Bounce Buddie, Beat Bridge, Tiny Planet Rescue, Glitch Garden, Switch Sprint, and Challenge Caravan. Lime Link synchronizes co-op turns; the other connected games launch the same challenge for each player and compare submitted scores.

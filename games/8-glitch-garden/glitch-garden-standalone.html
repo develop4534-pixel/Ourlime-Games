@@ -301,7 +301,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 .14em #7a3
 .tbtn svg { width: 52%; height: 52%; filter: drop-shadow(0 2px 0 rgba(0,60,10,.7)); pointer-events: none; }
 .tbtn.down { transform: translateY(4px) scale(.94); filter: brightness(1.25); }
 #tLeft { left: calc(var(--safe-l) + 14px); }
-#tRight { left: calc(var(--safe-l) + 14px + clamp(64px, 17vmin, 96px) + 14px); }
+#tRight { left: calc(var(--safe-l) + 14px + clamp(64px, 17vmin, 96px) + 24px); }
 #tJump { right: calc(var(--safe-r) + 18px); width: clamp(74px, 20vmin, 112px); height: clamp(74px, 20vmin, 112px); background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.6), rgba(255,255,255,0) 40%), linear-gradient(180deg, rgba(255,215,80,.9), rgba(255,130,20,.9)); box-shadow: 0 0 0 3px rgba(122,51,0,.9), 0 5px 0 3px rgba(94,40,0,.9), 0 8px 14px rgba(0,0,0,.35); }
 
 /* ---------- Pause / Victory / Game over ---------- */
@@ -1769,11 +1769,11 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
     var skin = GG.characters[g.character] || GG.characters[0];
     var move = p.grounded ? Math.min(1, Math.abs(p.vx) / GG.PHYS.RUN) : 0;
     var run = move > 0.04, ph = p.anim, air = !p.grounded;
-    var step = run ? Math.sin(ph) * move : air ? Math.sin(t * 7) * 0.35 : Math.sin(t * 2.5) * 0.1;
-    var bob = run ? Math.abs(Math.sin(ph)) * 0.75 * move : Math.sin(t * 3) * 0.45;
-    var arm = run ? Math.sin(ph) * 4.5 * move : air ? Math.sin(t * 7) * 3 : Math.sin(t * 2.5) * 1.6;
-    var liftLeft = run ? Math.max(0, Math.cos(ph)) * 3 * move : air ? 1.2 + Math.max(0, Math.sin(t * 7)) : Math.max(0, Math.sin(t * 2.5)) * 0.5;
-    var liftRight = run ? Math.max(0, -Math.cos(ph)) * 3 * move : air ? 1.2 + Math.max(0, -Math.sin(t * 7)) : Math.max(0, -Math.sin(t * 2.5)) * 0.5;
+    var step = run ? Math.sin(ph) * 2.2 * move : air ? Math.sin(t * 7) * 0.35 : Math.sin(t * 2.5) * 0.1;
+    var bob = run ? Math.abs(Math.sin(ph)) * 1.5 * move : Math.sin(t * 3) * 0.45;
+    var arm = run ? Math.sin(ph) * 6 * move : air ? Math.sin(t * 7) * 3 : Math.sin(t * 2.5) * 1.6;
+    var liftLeft = run ? Math.max(0, Math.cos(ph)) * 6 * move : air ? 1.2 + Math.max(0, Math.sin(t * 7)) : Math.max(0, Math.sin(t * 2.5)) * 0.5;
+    var liftRight = run ? Math.max(0, -Math.cos(ph)) * 6 * move : air ? 1.2 + Math.max(0, -Math.sin(t * 7)) : Math.max(0, -Math.sin(t * 2.5)) * 0.5;
     var cx = p.x + p.w / 2, fy = p.y + p.h, shell;
 
     ctx.save(); ctx.translate(cx, fy);
@@ -1790,8 +1790,8 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
     ctx.strokeStyle = skin.outline; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(-4, -7); ctx.lineTo(leftFootX, leftFootY - 1); ctx.moveTo(4, -7); ctx.lineTo(rightFootX, rightFootY - 1); ctx.stroke();
     ctx.strokeStyle = skin.body; ctx.lineWidth = 2.3; ctx.stroke();
-    drawBoot(leftFootX, leftFootY, -0.12 + step * 0.08);
-    drawBoot(rightFootX, rightFootY, 0.12 - step * 0.08);
+    drawBoot(leftFootX, leftFootY, -0.12 + step * 0.12);
+    drawBoot(rightFootX, rightFootY, 0.12 - step * 0.12);
 
     drawArm(-1); drawArm(1);
     ctx.fillStyle = skin.panel; ctx.strokeStyle = skin.outline; ctx.lineWidth = 1.1;
@@ -2443,5 +2443,5 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 
 </script>
 <script src="../hub-return.js?v=20261216-1" defer></script>
-<script src="../online-room.js?v=20261121-3" defer></script></body>
+<script src="../online-room.js?v=20261228-6" defer></script></body>
 </html>

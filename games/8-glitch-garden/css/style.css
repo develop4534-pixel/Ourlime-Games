@@ -290,7 +290,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 .14em #7a3
 .tbtn svg { width: 52%; height: 52%; filter: drop-shadow(0 2px 0 rgba(0,60,10,.7)); pointer-events: none; }
 .tbtn.down { transform: translateY(4px) scale(.94); filter: brightness(1.25); }
 #tLeft { left: calc(var(--safe-l) + 14px); }
-#tRight { left: calc(var(--safe-l) + 14px + clamp(64px, 17vmin, 96px) + 14px); }
+#tRight { left: calc(var(--safe-l) + 14px + clamp(64px, 17vmin, 96px) + 24px); }
 #tJump { right: calc(var(--safe-r) + 18px); width: clamp(74px, 20vmin, 112px); height: clamp(74px, 20vmin, 112px); background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.6), rgba(255,255,255,0) 40%), linear-gradient(180deg, rgba(255,215,80,.9), rgba(255,130,20,.9)); box-shadow: 0 0 0 3px rgba(122,51,0,.9), 0 5px 0 3px rgba(94,40,0,.9), 0 8px 14px rgba(0,0,0,.35); }
 
 /* ---------- Pause / Victory / Game over ---------- */

@@ -363,7 +363,7 @@ body.land .prompt-card .pbox { width: 1.6rem; height: 1.6rem; }
 .code-label { font-size: calc(.4rem * var(--ts)); text-transform: uppercase; text-align: center; text-shadow: 0 .03rem 0 rgba(0,0,0,.5); }
 .code-input, .srv-input { width: 100%; min-height: 1.4rem; padding: .1rem .5rem; text-align: center; border-radius: .5rem; border: .05rem solid var(--dark-wood); background: #fff7e0; color: var(--ink); box-shadow: inset 0 .06rem .1rem rgba(0,0,0,.25); font-weight: 900; user-select: text; -webkit-user-select: text; }
 .code-input { font-size: .9rem; letter-spacing: .25rem; text-transform: uppercase; font-family: "Courier New", ui-monospace, monospace; }
-.srv-input { font-size: .38rem; text-align: left; font-family: ui-monospace, monospace; }
+.srv-input { font-size: max(.44rem, 16px); text-align: left; font-family: ui-monospace, monospace; }
 .code-box { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .3rem .5rem; border-radius: .6rem; background: rgba(40,18,6,.6); border: .04rem solid rgba(255,225,170,.4); margin-bottom: .45rem; }
 .code-lbl { font-size: .34rem; text-transform: uppercase; opacity: .85; }
 .code-big { font-size: .95rem; letter-spacing: .2rem; font-family: "Courier New", ui-monospace, monospace; color: var(--gold); text-shadow: 0 .05rem 0 #000; user-select: text; -webkit-user-select: text; }

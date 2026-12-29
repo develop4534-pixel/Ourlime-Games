@@ -7,9 +7,10 @@
 :root{--ink:#6b3600;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 html,body{margin:0;height:100%;overflow:hidden;background:#27103f;color:#fff;font-family:'Lilita One','Trebuchet MS','Arial Rounded MT Bold',sans-serif;overscroll-behavior:none}
-canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+canvas#c{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;touch-action:none;pointer-events:none}
+body.g canvas#c{pointer-events:auto}
 .scr{position:fixed;inset:0;display:none;overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:radial-gradient(circle at 50% 18%,rgba(143,222,126,.18),transparent 28%),linear-gradient(rgba(24,8,56,.58),rgba(11,31,42,.78));backdrop-filter:blur(5px);touch-action:pan-y}
-.scr.on{display:flex}
+.scr.on{display:flex;z-index:2}
 .card{position:relative;margin:auto;width:min(94vw,440px);background:linear-gradient(145deg,rgba(47,145,91,.96),rgba(23,67,52,.98));border:4px solid #c8f05a;border-radius:24px;box-shadow:0 0 0 3px #477d23,0 18px 46px #050914a8,inset 0 1px 0 #efffc4,inset 0 -12px 28px #12322666;padding:clamp(12px,3vw,20px);text-align:center;overflow:hidden}
 .card::before{content:"";position:absolute;inset:-60% 20% auto -30%;height:90%;transform:rotate(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.11),transparent);pointer-events:none}
 h1{margin:0 0 4px;font-size:clamp(38px,11vw,64px);line-height:.95;color:#ffe27a;-webkit-text-stroke:2px #a85d00;paint-order:stroke fill;text-shadow:0 4px 0 #a85d00,0 8px 18px #000a;letter-spacing:1px}
@@ -453,7 +454,7 @@ addEventListener('pointerup',e=>{if(e.pointerId===chargePointer){chargePointer=n
 addEventListener('pointercancel',e=>{if(e.pointerId===chargePointer){chargePointer=null;cancelSkyCharge()}});
 /* input */
 const inp=d=>{if(mode!='play')return;rec.push([S.tick,d]);applyIn(d)};
-cv.addEventListener('pointerdown',e=>{e.preventDefault();try{ac&&ac.resume()}catch(_){}if(mode!='play'||pid!=null)return;pid=e.pointerId;inp(1)});
+cv.addEventListener('pointerdown',e=>{if(mode!='play'||pid!=null)return;e.preventDefault();try{ac&&ac.resume()}catch(_){}pid=e.pointerId;inp(1)});
 const up=e=>{if(e.pointerId===pid){pid=null;inp(0)}};addEventListener('pointerup',up);addEventListener('pointercancel',up);
 let kd=0;addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(e.code=='Escape'||e.code=='KeyP'){mode=='pause'?resume():pause();return}if(e.code==='KeyL'){e.preventDefault();if(!e.repeat)throwLemon();return}if(e.code==='KeyC'){e.preventDefault();if(!e.repeat)beginSkyCharge(false);return}if(['Space','ArrowUp','Enter'].includes(e.code)){e.preventDefault();if(!kd){kd=1;inp(1)}}});
 addEventListener('keyup',e=>{if(['Space','ArrowUp','Enter'].includes(e.code)&&kd){kd=0;inp(0)}if(e.code==='KeyC')releaseSkyCharge(false)});

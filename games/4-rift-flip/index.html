@@ -64,10 +64,11 @@ h1{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;font-size:clamp
 .progress-note{margin:8px 0 0;color:#ffe9b8;font-size:12px;line-height:1.4;text-align:center}
 .room-form{display:grid;gap:8px;margin:12px 0;text-align:left}
 .room-form label{font-size:13px;font-weight:900;color:#fff4da}
-.room-form input{width:100%;min-width:0;padding:10px;border:2px solid #33190a;border-radius:8px;background:#fff2d6;color:#241204;font:700 14px 'Exo 2',sans-serif}
+.room-form input{width:100%;min-width:0;min-height:48px;padding:10px;border:2px solid #33190a;border-radius:8px;background:#fff2d6;color:#241204;font:700 16px 'Exo 2',sans-serif}
 .room-form .btn{margin:0}
 .room-form .row{display:flex;gap:8px}
 .room-form .row input{flex:1}
+.room-form .row .btn{width:auto;min-width:76px}
 .room-status{min-height:1.4em;color:#ffe9b8;font-size:14px;line-height:1.4}
 .room-code{font-family:Bungee,sans-serif;font-size:26px;letter-spacing:4px;color:var(--cyan);text-align:center}
 .room-players{display:grid;gap:6px;margin:12px 0}
@@ -177,9 +178,9 @@ h1{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;font-size:clamp
   #game>.row .btn{padding:2px 4px;font-size:10px}
 }
 
-.modal{position:fixed;inset:0;background:#05031acc;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal{position:fixed;inset:0;box-sizing:border-box;background:#05031acc;display:none;align-items:center;justify-content:center;padding:16px;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));overflow-y:auto;overscroll-behavior:contain;z-index:9}
 .modal.on{display:flex}
-.modal .panel{max-width:380px;max-height:min(90dvh,680px);overflow-y:auto;text-align:center;overscroll-behavior:contain}
+.modal .panel{max-width:380px;max-height:min(90vh,680px);max-height:min(90dvh,680px);overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:center;overscroll-behavior:contain}
 .modal .ribbon{display:inline-block;margin:-28px 0 10px}
 </style>
 </head>

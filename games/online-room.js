@@ -5,7 +5,25 @@
   var path = location.pathname.split('/').filter(Boolean);
   var gamesIndex = path.lastIndexOf('games');
   var gameId = gamesIndex >= 0 ? path[gamesIndex + 1] : '';
+  var menuSelectors = {
+    '2-lime-link': '#ov [data-a="play"]',
+    '3-bounce-buddie': '#menu.on',
+    '5-beat-bridge': '#menu.on',
+    '8-glitch-garden': '#menu.active',
+    '9-switch-sprint': '#app[data-state="menu"]',
+    '10-challenge-caravan': '#menu.active'
+  };
+  var menuButtonTargets = {
+    '2-lime-link': { container: '#ov .panel', after: '#ov [data-a="play"]' },
+    '3-bounce-buddie': { container: '#menu .card', after: '#seg' },
+    '5-beat-bridge': { container: '#menu', after: '#bParty' },
+    '8-glitch-garden': { container: '#menu .stack', after: '#mPlay' },
+    '9-switch-sprint': { container: '#menu .menu-actions', after: '#btn-start' },
+    '10-challenge-caravan': { container: '#menu .menu-grid' }
+  };
   var useMultiplayerLabel = [
+    '2-lime-link',
+    '3-bounce-buddie',
     '7-tiny-planet-rescue',
     '8-glitch-garden',
     '9-switch-sprint'
@@ -146,7 +164,7 @@
     if (socket) leave(false);
     var endpoint = serverInput.value.trim();
     if (!validServerUrl(endpoint)) {
-      return Promise.reject(new Error('Enter the deployed wss:// multiplayer server URL.'));
+      return Promise.reject(new Error('Enter the secure wss:// room-server address shared by both players.'));
     }
     closeByUser = false;
     return new Promise(function (resolve, reject) {
@@ -168,8 +186,8 @@
         pendingJoin = null;
         closeByUser = true;
         if (socket) socket.close();
-        reject(new Error('The room server did not respond. Check its address and try again.'));
-      }, 15000);
+        reject(new Error('The room server took too long to wake up. A free server may need over a minute after inactivity. Check its address and try again.'));
+      }, 75000);
       try {
         socket = new WebSocket(endpoint);
       } catch (error) {
@@ -257,7 +275,7 @@
   }
 
   function createRoom() {
-    setError('');
+    setError('Connecting to room server... A free server may need up to a minute to wake after inactivity.');
     connect({ t: 'create', game: gameId, name: nameInput.value.trim() })
       .then(function () { setError('Room created. Share the invite link with friends.'); })
       .catch(function (error) { setError(error.message); });
@@ -269,7 +287,7 @@
       setError('Enter the six-character room code.');
       return;
     }
-    setError('');
+    setError('Connecting to room server... A free server may need up to a minute to wake after inactivity.');
     connect({ t: 'join', game: gameId, code: roomCode, name: nameInput.value.trim() })
       .then(function () { setError('Joined the room.'); })
       .catch(function (error) { setError(error.message); });
@@ -278,30 +296,44 @@
   function createUi() {
     var style = document.createElement('style');
     style.textContent = [
-      '.ourlime-mp-button{position:fixed;right:14px;bottom:14px;z-index:9998;border:1px solid #45e6d2;border-radius:12px;padding:12px 16px;background:#102533;color:#9ffbed;font:700 14px system-ui;box-shadow:0 6px 24px #0008;cursor:pointer}',
+      '.ourlime-mp-button{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:9998;box-sizing:border-box;min-height:48px;border:1px solid #45e6d2;border-radius:12px;padding:12px 16px;background:#102533;color:#9ffbed;font:700 14px system-ui;box-shadow:0 6px 24px #0008;cursor:pointer;touch-action:manipulation}',
       '.ourlime-mp-button[hidden]{display:none}',
-      '.ourlime-mp-panel{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:16px;background:#030916cc;color:#f5fbff;font:15px system-ui}',
+      '.ourlime-mp-button--menu[hidden]{display:none!important}',
+      '.ourlime-mp-button--menu{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;display:inline-flex!important;width:100%!important;max-width:100%!important;min-height:48px!important;justify-content:center!important;margin:10px 0 0!important;flex:0 0 auto!important;grid-column:1/-1}',
+      '.ourlime-mp-panel{position:fixed;inset:0;z-index:9999;box-sizing:border-box;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:16px;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#030916cc;color:#f5fbff;font:15px system-ui}',
       '.ourlime-mp-panel[hidden],.ourlime-mp-room[hidden]{display:none}',
-      '.ourlime-mp-card{box-sizing:border-box;width:min(100%,440px);max-height:90dvh;overflow:auto;border:1px solid #49d9c8;border-radius:18px;padding:20px;background:#101b2c;box-shadow:0 18px 70px #000b}',
+      '.ourlime-mp-card{box-sizing:border-box;width:min(100%,440px);max-height:90vh;max-height:min(90dvh,760px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:1px solid #49d9c8;border-radius:18px;padding:20px;background:#101b2c;box-shadow:0 18px 70px #000b}',
       '.ourlime-mp-card h2{margin:0 0 12px}.ourlime-mp-card p{line-height:1.45}.ourlime-mp-card label{display:block;margin:10px 0 4px}',
-      '.ourlime-mp-card input,.ourlime-mp-card button{box-sizing:border-box;width:100%;min-height:42px;border-radius:9px;font:inherit}',
-      '.ourlime-mp-card input{border:1px solid #536a7c;padding:9px;background:#08121f;color:#fff}',
+      '.ourlime-mp-card input,.ourlime-mp-card button{box-sizing:border-box;width:100%;min-height:48px;border-radius:9px;font:inherit;touch-action:manipulation}',
+      '.ourlime-mp-card input{min-width:0;border:1px solid #536a7c;padding:9px;background:#08121f;color:#fff;font-size:16px}',
       '.ourlime-mp-card button{margin-top:8px;border:1px solid #43ddca;background:#173846;color:#bdfff6;font-weight:700;cursor:pointer}',
       '.ourlime-mp-card button:disabled{opacity:.5;cursor:not-allowed}.ourlime-mp-card button[data-mp-close]{border-color:#536a7c;background:#202b3c;color:#fff}',
       '.ourlime-mp-card [role=status]{min-height:1.4em;color:#ffe08c}.ourlime-mp-card ol{padding-left:22px}',
-      '.ourlime-mp-invite-row{display:flex;gap:6px}.ourlime-mp-invite-row button{width:auto;min-width:100px;margin:0}',
+      '.ourlime-mp-howto{margin:12px 0;padding:10px 12px;border:1px solid #536a7c;border-radius:10px;background:#08121f}',
+      '.ourlime-mp-howto strong{display:block;color:#9ffbed}.ourlime-mp-howto ol{margin:8px 0;padding-left:22px;line-height:1.45}',
+      '.ourlime-mp-howto li+li{margin-top:5px}.ourlime-mp-howto p{margin:8px 0 0;color:#c4cada;font-size:13px}',
+      '.ourlime-mp-card button:focus-visible,.ourlime-mp-card input:focus-visible,.ourlime-mp-button:focus-visible{outline:3px solid #ffe08c;outline-offset:2px}',
+      '.ourlime-mp-invite-row{display:flex;gap:6px;min-width:0}.ourlime-mp-invite-row button{width:auto;min-width:100px;margin:0}',
       '.ourlime-mp-invite-row input{min-width:0}.ourlime-mp-chat{max-height:110px;overflow:auto;padding:8px;background:#08121f;border-radius:8px}'
     ].join('');
     document.head.appendChild(style);
 
-    button = document.createElement('button');
-    button.className = 'ourlime-mp-button';
+    button = gameId === '3-bounce-buddie'
+      ? document.getElementById('multiplayerButton')
+      : null;
+    if (!button) {
+      button = document.createElement('button');
+      button.className = 'ourlime-mp-button';
+    }
     button.type = 'button';
     button.textContent = useMultiplayerLabel ? 'Multiplayer' : 'Play with friends';
     button.hidden = true;
     button.setAttribute('aria-haspopup', 'dialog');
-    button.addEventListener('click', function () { panel.hidden = false; });
-    document.body.appendChild(button);
+    button.addEventListener('click', function () {
+      panel.hidden = false;
+      panel.querySelector('[data-mp-close]').focus();
+    });
+    if (!button.parentElement) document.body.appendChild(button);
 
     panel = document.createElement('section');
     panel.className = 'ourlime-mp-panel';
@@ -311,7 +343,12 @@
     panel.setAttribute('aria-label', useMultiplayerLabel ? 'Multiplayer' : 'Play online with friends');
     panel.innerHTML = '<div class="ourlime-mp-card"><h2>' +
       (useMultiplayerLabel ? 'Multiplayer' : 'Play with friends') + '</h2>' +
-      '<div data-mp-setup><p>Create a private room or join a friend’s room for this game.</p>' +
+      '<div data-mp-setup><div class="ourlime-mp-howto"><strong>How to connect</strong><ol>' +
+      '<li>Host: enter the room server and your player name, then tap <b>Create room</b>.</li>' +
+      '<li>Share the invite link or six-character room code with your friend.</li>' +
+      '<li>Friend: open the invite link, or enter the same server and code. Tap <b>Join room</b> to send a request.</li>' +
+      '<li>When the friend appears in the room, the host taps <b>Start match</b>.</li></ol>' +
+      '<p>A public secure room server is required. Both players need the same game and wss:// address; invite links include it.</p></div>' +
       '<label for="ourlime-mp-server">Room server</label><input id="ourlime-mp-server" type="url" autocomplete="url" placeholder="wss://your-server.example/ws">' +
       '<label for="ourlime-mp-name">Player name</label><input id="ourlime-mp-name" maxlength="20" autocomplete="nickname" value="Player">' +
       '<button type="button" data-mp-create>Create room</button><label for="ourlime-mp-code">Friend’s room code</label>' +
@@ -338,11 +375,19 @@
     nameInput = panel.querySelector('#ourlime-mp-name');
     codeInput = panel.querySelector('#ourlime-mp-code');
     serverInput.value = window.OURLIME_ROOM_SERVER_URL ||
-      new URLSearchParams(location.search).get('friendServer') || '';
+      new URLSearchParams(location.search).get('friendServer') ||
+      'wss://ourlime-bounce-rooms.onrender.com/ws';
 
+    var closePanel = function () {
+      panel.hidden = true;
+      button.focus();
+    };
     panel.querySelector('[data-mp-create]').addEventListener('click', createRoom);
     panel.querySelector('[data-mp-join]').addEventListener('click', function () { joinRoom(); });
-    panel.querySelector('[data-mp-close]').addEventListener('click', function () { panel.hidden = true; });
+    panel.querySelector('[data-mp-close]').addEventListener('click', closePanel);
+    panel.addEventListener('click', function (event) {
+      if (event.target === panel) closePanel();
+    });
     panel.querySelector('[data-mp-leave]').addEventListener('click', function () { leave(true); });
     panel.querySelector('[data-mp-copy]').addEventListener('click', function () {
       inviteNode.select();
@@ -374,7 +419,7 @@
       if (text && send({ t: 'chat', text: text })) input.value = '';
     });
     panel.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') panel.hidden = true;
+      if (event.key === 'Escape') closePanel();
       if (event.key === 'Enter' && event.target === codeInput) joinRoom();
     });
     var params = new URLSearchParams(location.search);
@@ -385,13 +430,38 @@
       joinRoom(invitationCode);
     }
 
-    var updateButtonVisibility = function () {
+    var isVisible = function (element) {
+      if (!element || element.closest('[hidden], [aria-hidden="true"]')) return false;
+      var style = window.getComputedStyle(element);
+      return style.display !== 'none' && style.visibility !== 'hidden' && element.getClientRects().length > 0;
+    };
+    var isMenuVisible = function () {
       if (gameId === '7-tiny-planet-rescue') {
         var game = window.__gamesOurlimeTinyPlanetRescueGame;
-        button.hidden = !(game && game.scene && game.scene.isActive('Menu'));
-      } else {
-        button.hidden = false;
+        return Boolean(game && game.scene && game.scene.isActive('Menu'));
       }
+      var selector = menuSelectors[gameId];
+      return selector
+        ? Array.from(document.querySelectorAll(selector)).some(isVisible)
+        : false;
+    };
+    var placeButtonInMenu = function () {
+      var target = menuButtonTargets[gameId];
+      if (!target) return false;
+      var container = document.querySelector(target.container);
+      if (!container) return false;
+      button.classList.add('ourlime-mp-button--menu');
+      var anchor = target.after ? document.querySelector(target.after) : null;
+      var next = anchor && anchor.parentElement === container ? anchor.nextSibling : container.firstChild;
+      if (button.parentElement !== container || button !== next) {
+        container.insertBefore(button, next);
+      }
+      return true;
+    };
+    var updateButtonVisibility = function () {
+      var menuVisible = isMenuVisible();
+      if (menuVisible) placeButtonInMenu();
+      button.hidden = !menuVisible;
     };
     var menuSceneEvents = null;
     var menuStartPoll = null;
@@ -419,9 +489,30 @@
     } else {
       updateButtonVisibility();
     }
+    var menuObserver = new MutationObserver(updateButtonVisibility);
+    menuObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class', 'data-state', 'hidden'],
+      subtree: true
+    });
+    var menuContentObserver = null;
+    if (gameId === '2-lime-link') {
+      var menuContent = document.getElementById('ov');
+      if (menuContent) {
+        menuContentObserver = new MutationObserver(updateButtonVisibility);
+        menuContentObserver.observe(menuContent, {
+          attributes: true,
+          attributeFilter: ['style'],
+          childList: true,
+          subtree: true
+        });
+      }
+    }
     window.addEventListener('resize', updateButtonVisibility);
     window.addEventListener('pagehide', function () {
       if (menuStartPoll !== null) window.clearInterval(menuStartPoll);
+      menuObserver.disconnect();
+      if (menuContentObserver) menuContentObserver.disconnect();
       if (menuSceneEvents) {
         menuSceneEvents.off('start', handleMenuStart);
         menuSceneEvents.off('shutdown', handleMenuShutdown);
