@@ -63,7 +63,6 @@ canvas#av{width:150px;height:150px}
   <p>Tap the left or right side of the screen on each beat to land the notes and repair the bridge.</p>
   <p>Featuring Limey · Free to play · No purchases</p>
   <button class="btn" id="bSolo">Solo</button>
-  <button class="btn alt" id="bParty">Multiplayer</button>
   <button class="btn" id="bCal">Calibrate timing</button>
   <button class="btn" id="bSet">Settings</button>
   <button class="btn" id="bHow">How to play</button>
@@ -75,15 +74,6 @@ canvas#av{width:150px;height:150px}
   <p>Sunset Soca is open for testing. Improve your accuracy to unlock more Limey styles.</p>
   <p id="trackStatus" aria-live="polite"></p>
   <div class="col" id="tracks"></div>
-  <button class="btn back">Back</button>
-</section>
-
-<section id="party" class="scr">
-  <h2>Party mode</h2>
-  <p>Up to four players take turns on the track.</p>
-  <div class="row"><input type="text" id="pn" maxlength="12" placeholder="Player name"><button class="btn" id="pAdd">Add</button></div>
-  <p id="pList">No players yet</p>
-  <button class="btn alt" id="pStart">Start playlist</button>
   <button class="btn back">Back</button>
 </section>
 
@@ -117,7 +107,7 @@ canvas#av{width:150px;height:150px}
   <p>Choose a track, then match each falling Limey note when it reaches the glowing ring. Left-side notes use the left control; right-side notes use the right control.</p>
   <p><b>Touch:</b> tap the left or right half of the play area. <b>Desktop:</b> click either half, or use Left/A/F for left and Right/D/J/L for right.</p>
   <p>Perfect, Great and Good hits build your score and repair the bridge. A missed note counts as MISS, resets your combo, and the song continues. Sunset Soca is open for testing; improve your accuracy to unlock more Limey styles.</p>
-  <p>Party mode is local: up to four people take turns on one device. The game is free to play; no purchases are required.</p>
+  <p>The game is free to play; no purchases are required.</p>
   <button class="btn back">Back</button>
 </section>
 
@@ -135,15 +125,8 @@ canvas#av{width:150px;height:150px}
   <div class="row" id="dances"></div>
   <div class="row">
     <button class="btn" id="rAgain">Play again</button>
-    <button class="btn alt" id="rNext">Next</button>
     <button class="btn back" id="rMenu">Menu</button>
   </div>
-</section>
-
-<section id="leader" class="scr">
-  <h2>Playlist results</h2>
-  <div class="col" id="lb"></div>
-  <button class="btn back">Menu</button>
 </section>
 
 <script>
@@ -178,7 +161,6 @@ const prefersReducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduce
 let cfg=Object.assign({music:true,volume:1,cues:true,calm:!!prefersReducedMotion,lat:0,dance:0,limeySkin:'blue-gold'},load('bb_cfg'));
 let prog=Object.assign({best:[0,0,0],plays:0},load('bb_prog'));
 cfg.volume=Number.isFinite(cfg.volume)?Math.max(0,Math.min(1,cfg.volume)):1;
-let P={names:[],queue:[],scores:{}};
 let state='menu',G=null,C=null,ac=null,master=null,noiseBuf=null;
 
 const hitY=()=>H*0.8;
@@ -188,7 +170,6 @@ const pps=()=>(hitY()+60)/LOOK;
 function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
 function accOf(x){const j=x.p+x.g+x.o+x.m;return j?(x.p+0.7*x.g+0.4*x.o)/j*100:0}
 function rating(a){return a>=95?'FLAWLESS':a>=85?'GREAT CROWD':a>=70?'BRIDGE HOLDING':'KEEP BUILDING'}
-function canPlay(i){return i===0}
 function bestAccuracy(){return Math.max(0,...prog.best.map(value=>Number.isFinite(value)?value:0))}
 function selectedLimeySkin(){return LIMEY_SKINS.find(skin=>skin.id===cfg.limeySkin&&bestAccuracy()>=skin.unlock)||LIMEY_SKINS[0]}
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
@@ -324,7 +305,7 @@ function build(){
 }
 
 /* ---------- Game flow ---------- */
-async function startPlay(ti,party,who){
+async function startPlay(ti){
   if(trackAudioStarting)return;
   trackAudioStarting=true;
   const startToken=++trackAudioStartToken;
@@ -336,7 +317,7 @@ async function startPlay(ti,party,who){
     if(startToken!==trackAudioStartToken)return;
     const tr=TRACKS[ti],aStart=ac.currentTime+0.08;
     stopTrackAudio();
-    G={ti,tr,who:who||'',party:!!party,aStart,gt:0,audioDuration:audioBuffer.duration,notes:[],total:0,p:0,g:0,o:0,m:0,combo:0,maxc:0,score:0,end:0,pops:[],parts:[],pad:[0,0],shake:0,acc:0};
+    G={ti,tr,aStart,gt:0,audioDuration:audioBuffer.duration,notes:[],total:0,p:0,g:0,o:0,m:0,combo:0,maxc:0,score:0,end:0,pops:[],parts:[],pad:[0,0],shake:0,acc:0};
     build();
     if(cfg.music)startTrackAudio(audioBuffer,aStart);
     state='play';$('trackStatus').textContent='';show('');$('pb').style.display='flex';
@@ -397,23 +378,10 @@ function finish(){
   prog.plays=(prog.plays||0)+1;save('bb_prog',prog);
   $('pb').style.display='none';
   $('rt').textContent=rating(acc);
-  $('rs').textContent=`${G.tr.name}${G.who?' for '+G.who:''}: ${G.score} points, ${acc.toFixed(1)}% accuracy`;
+  $('rs').textContent=`${G.tr.name}: ${G.score} points, ${acc.toFixed(1)}% accuracy`;
   $('rd').textContent=`Perfect ${G.p}, Great ${G.g}, Good ${G.o}, Missed ${G.m}. Best combo ${G.maxc}.`;
-  if(G.party)P.scores[G.who]=(P.scores[G.who]||[]).concat(acc);
-  $('rAgain').style.display=G.party?'none':'';
-  $('rMenu').style.display=G.party?'none':'';
-  $('rNext').style.display=G.party?'':'none';
-  if(G.party)$('rNext').textContent=P.queue.length?`Next: ${P.queue[0].name}`:'See results';
   buildDances();
-  if(window.ourlimeOnlineRace&&window.OurlimeMultiplayer){window.OurlimeMultiplayer.reportScore(G.score,{track:G.ti,accuracy:acc});window.OurlimeMultiplayer.finish({track:G.ti,score:G.score,accuracy:acc});window.ourlimeOnlineRace=false}
   show('results');avLoop();
-}
-function showLeader(){
-  state='leader';
-  const rows=Object.keys(P.scores).map(n=>{const a=P.scores[n];return{n,avg:a.reduce((x,y)=>x+y,0)/a.length,c:a.length}}).sort((a,b)=>b.avg-a.avg);
-  const box=$('lb');box.innerHTML='';
-  rows.forEach((r,i)=>{const d=document.createElement('p');d.style.color='#f4f0ff';d.textContent=`${i+1}. ${r.n}: ${r.avg.toFixed(1)}% over ${r.c} track${r.c>1?'s':''}`;box.appendChild(d)});
-  show('leader');
 }
 
 /* ---------- Menus ---------- */
@@ -424,23 +392,10 @@ function openPick(){
     const b=document.createElement('button');
     b.className='btn';
     b.textContent=`${t.genre} · ${t.name} (${Math.round(t.bpm)} BPM)`;
-    b.onclick=()=>startPlay(i,false,'');
+    b.onclick=()=>startPlay(i);
     box.appendChild(b);
   });
   show('pick');
-}
-function openParty(){state='party';$('pList').textContent=P.names.length?P.names.join(', '):'No players yet';show('party')}
-function addName(){
-  const v=$('pn').value.trim().slice(0,12);
-  if(!v||P.names.length>=4||P.names.includes(v))return;
-  P.names.push(v);$('pn').value='';$('pList').textContent=P.names.join(', ');
-}
-function partyStart(){
-  if(!P.names.length){$('pList').textContent='Add at least one player first.';return}
-  P.queue=[];P.scores={};
-  for(let ti=0;ti<TRACKS.length;ti++)if(canPlay(ti))P.names.forEach(n=>P.queue.push({ti,name:n}));
-  const it=P.queue.shift();
-  startPlay(it.ti,true,it.name);
 }
 function openSet(){
   state='set';
@@ -689,7 +644,6 @@ window.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pauseGame()});
 
 $('bSolo').onclick=openPick;
-$('bParty').onclick=openParty;
 $('bCal').onclick=openCalib;
 $('bSet').onclick=openSet;
 $('bHow').onclick=()=>{state='how';show('how')};
@@ -697,14 +651,8 @@ document.querySelectorAll('.back').forEach(b=>b.onclick=goMenu);
 $('pb').onclick=pauseGame;
 $('resume').onclick=resumeGame;
 $('quit').onclick=goMenu;
-$('pAdd').onclick=addName;
-$('pStart').onclick=partyStart;
 $('calAgain').onclick=openCalib;
-$('rAgain').onclick=()=>startPlay(G.ti,false,'');
-$('rNext').onclick=()=>{
-  if(P.queue.length){const it=P.queue.shift();startPlay(it.ti,true,it.name)}
-  else showLeader();
-};
+$('rAgain').onclick=()=>startPlay(G.ti);
 $('rMenu').onclick=goMenu;
 $('lat').oninput=e=>{
   cfg.lat=e.target.value/1000;save('bb_cfg',cfg);
@@ -729,12 +677,8 @@ $('sTest').onclick=testSound;
 });
 
 goMenu();
-window.ourlimeMultiplayerStartData=()=>({track:0});
-window.addEventListener('ourlime:mp:start',e=>{const track=e.detail&&e.detail.data&&e.detail.data.track;if(!Number.isInteger(track)||track<0||track>=TRACKS.length)return;window.ourlimeOnlineRace=true;startPlay(track,false,'')});
-['left','disconnect','roomClosed'].forEach(type=>window.addEventListener('ourlime:mp:'+type,()=>{window.ourlimeOnlineRace=false}));
 requestAnimationFrame(frame);
 </script>
 <script src="../hub-return.js" defer></script>
-<script src="../voice-chat.js?v=20261121-2" defer></script>
-<script src="../online-room.js?v=20261228-6" defer></script></body>
+</body>
 </html>
