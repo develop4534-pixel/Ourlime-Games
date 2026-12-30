@@ -537,5 +537,61 @@
       window.addEventListener('pagehide', function () { window.clearInterval(timer); }, { once: true });
     })();
   </script>
+  <script>
+    (function () {
+      var attempts = 0;
+      var sceneRef = null;
+      var timer = window.setInterval(function () {
+        var game = window.__gamesOurlimeTinyPlanetRescueGame;
+        var scene = game && game.scene && game.scene.getScene('Game');
+        if (!scene || !scene.events) {
+          attempts += 1;
+          if (attempts >= 200) {
+            window.clearInterval(timer);
+            console.error('Tiny Planet Rescue water-fall animation could not attach to the game scene.');
+          }
+          return;
+        }
+
+        if (sceneRef !== scene) {
+          sceneRef = scene;
+          scene.events.on('create', function () { patchPlayerPose(scene); });
+          scene.events.on('start', function () {
+            window.setTimeout(function () { patchPlayerPose(scene); }, 0);
+          });
+        }
+        if (patchPlayerPose(scene)) window.clearInterval(timer);
+      }, 100);
+
+      function patchPlayerPose(scene) {
+        var view = scene.playerView;
+        if (!view || typeof view.pose !== 'function' || view._ourlimeWaterFallPosePatched) return false;
+
+        var originalPose = view.pose;
+        view.pose = function (pose, delta, time) {
+          var sim = scene.sim;
+          var player = sim && sim.player;
+          if (pose.dive > 0 && player && !player.drowning && typeof sim.collect === 'function') {
+            var foot = player.y + player.h;
+            var waterGap = sim.waterY - foot;
+            if (waterGap > 0) {
+              var colliders = [];
+              sim.collect({ x: player.x, y: foot, w: player.w, h: waterGap }, colliders);
+              var landingBeforeWater = colliders.some(function (collider) {
+                return collider.y >= foot && collider.y < sim.waterY &&
+                  collider.x < player.x + player.w && collider.x + collider.w > player.x;
+              });
+              if (landingBeforeWater) pose = Object.assign({}, pose, { dive: 0 });
+            }
+          }
+          return originalPose.call(this, pose, delta, time);
+        };
+        view._ourlimeWaterFallPosePatched = true;
+        return true;
+      }
+
+      window.addEventListener('pagehide', function () { window.clearInterval(timer); }, { once: true });
+    })();
+  </script>
   </body>
 </html>
