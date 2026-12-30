@@ -444,7 +444,7 @@ a {
     --trance-energy: 0;
     position: relative;
     min-width: 0;
-    perspective: 1000px;
+    cursor: pointer;
     border: 1px solid #19a8ff;
     border-radius: 12px;
     translate: var(--bass-x) var(--bass-y);
@@ -556,8 +556,6 @@ a {
 
 .game-card__inner {
     position: relative;
-    transform-style: preserve-3d;
-    transition: transform .65s cubic-bezier(.2, .75, .25, 1);
 }
 
 .game-card__face {
@@ -664,17 +662,6 @@ a {
     background: #79f3e7;
     outline: 2px solid white;
     outline-offset: 3px;
-}
-
-.game-card:hover .game-card__inner,
-.game-card:focus-within .game-card__inner,
-.game-card.is-flipped .game-card__inner {
-    transform: rotateY(180deg);
-}
-
-.game-card:has(.game-rating:hover) .game-card__inner,
-.game-card:has(.game-rating:focus-within) .game-card__inner {
-    transform: rotateY(0deg);
 }
 
 .game-card:hover,

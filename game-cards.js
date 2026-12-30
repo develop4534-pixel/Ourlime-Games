@@ -80,36 +80,10 @@ gameCards.forEach((card) => {
         back.style.setProperty("--game-card-art", `url("${coverImage.src}")`);
     }
 
-    const flipCard = (event) => {
-        if (event.target.closest(".game-card__play")
-            || event.target.closest(".game-rating")) return;
-
-        event.preventDefault();
-        event.stopPropagation();
-        card.classList.toggle("is-flipped");
-    };
-
-    card.querySelectorAll(".game-cover, .play-icon").forEach((frontControl) => {
-        frontControl.setAttribute("role", "button");
-        frontControl.setAttribute("aria-label", `Show options for ${card.querySelector("h3")?.textContent || "game"}`);
-        frontControl.addEventListener("click", flipCard);
-    });
-
-    card.addEventListener("pointerdown", (event) => {
-        if (event.pointerType === "mouse") return;
-        if (event.target.closest(".game-card__play")
-            || event.target.closest(".game-rating")) return;
-
-        event.preventDefault();
-        card.classList.toggle("is-flipped");
-    });
-});
-
-document.addEventListener("pointerdown", (event) => {
-    gameCards.forEach((card) => {
-        if (card.classList.contains("is-flipped") && !card.contains(event.target)) {
-            card.classList.remove("is-flipped");
-        }
+    card.addEventListener("click", (event) => {
+        if (event.target.closest("a, button, .game-rating")) return;
+        const gameLink = card.querySelector(".game-cover");
+        if (gameLink) window.location.assign(gameLink.href);
     });
 });
 
