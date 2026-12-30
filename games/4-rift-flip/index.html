@@ -218,8 +218,8 @@ h1{font-family:Bungee,Impact,sans-serif;font-weight:400;margin:0;font-size:clamp
       <p class="help">Create a private room and share its link, or enter a friend's six-character code. Both players need the same room server.</p>
       <div class="room-form">
         <label for="roomServerInput">Public WebSocket server</label>
-        <input id="roomServerInput" type="url" inputmode="url" autocomplete="url" placeholder="wss://your-server.onrender.com/ws">
-        <small>Enter the URL of the deployed Rift Flip server. Online rooms are unavailable until a server is configured.</small>
+        <input id="roomServerInput" type="url" inputmode="url" autocomplete="url" placeholder="wss://rift-flip-server.onrender.com/ws">
+        <small>Online rooms use the deployed Rift Flip server automatically. You can change this URL to use another server.</small>
         <label for="playerName">Your name</label>
         <input id="playerName" type="text" maxlength="20" autocomplete="nickname" value="Player">
         <button class="btn" id="createRoomBtn" type="button">Create room</button>
@@ -328,7 +328,7 @@ const DIRS={ArrowUp:[-1,0],w:[-1,0],W:[-1,0],ArrowDown:[1,0],s:[1,0],S:[1,0],Arr
 
 let profileStorageAvailable=true;
 function loadProfile(){
-  const defaults={wins:0,characters:[0,1],volume:.45,roomServer:"",playerName:"Player"};
+  const defaults={wins:0,characters:[0,1],volume:.45,roomServer:"wss://rift-flip-server.onrender.com/ws",playerName:"Player"};
   try{
     const saved=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");
     if(!saved||typeof saved!=="object")return defaults;
@@ -336,7 +336,7 @@ function loadProfile(){
     const unlocked=CHARACTERS.map((character,index)=>character.unlockWins<=progressWins?index:-1).filter(index=>index>=0);
     const characters=Array.isArray(saved.characters)?[0,1].map((player)=>unlocked.includes(saved.characters[player])?saved.characters[player]:unlocked[player]):defaults.characters;
     const volume=Number.isFinite(saved.volume)?Math.max(0,Math.min(1,saved.volume)):defaults.volume;
-    const roomServer=typeof saved.roomServer==="string"?saved.roomServer.slice(0,200):defaults.roomServer;
+    const roomServer=typeof saved.roomServer==="string"&&saved.roomServer.trim()?saved.roomServer.slice(0,200):defaults.roomServer;
     const playerName=typeof saved.playerName==="string"?saved.playerName.slice(0,20):defaults.playerName;
     return {wins:progressWins,characters,volume,roomServer,playerName};
   }catch(error){

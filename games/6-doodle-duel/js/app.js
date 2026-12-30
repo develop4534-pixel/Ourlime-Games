@@ -163,7 +163,7 @@
   function syncOptions() {
     seg($('#optRounds'), [4, 6, 8].map(function (n) { return { value: n, label: String(n) }; }), function () { return save.rounds; }, function (v) { save.rounds = v; persist(); });
     seg($('#optTimer'), TIMER_LBL().map(function (l, i) { return { value: i, label: l }; }), function () { return save.timerMode; }, function (v) { save.timerMode = v; persist(); });
-    $('#serverInput').value = sget(SKEY) || ''; $('#serverErr').hidden = true;
+    $('#serverInput').value = serverUrl(); $('#serverErr').hidden = true;
   }
   function nickText() { return D.nickname(save.nickA, save.nickB) || 'Zippy Fox'; }
   function headHTML(kind, cls) { return '<span class="hd ' + (cls || '') + '">' + A.char(kind, 'idle') + '</span>'; }

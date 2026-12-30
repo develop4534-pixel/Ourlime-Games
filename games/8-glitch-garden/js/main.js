@@ -93,11 +93,6 @@
       if (GG.characters[i].unlockLevel === g.id && !GG.save.isCharacterUnlocked(GG.characters[i].id)) unlock = GG.characters[i];
     }
     var newBest = GG.save.complete(g.id, g.score, g.stars, g.coins);
-    if (window.ourlimeOnlineRace && window.OurlimeMultiplayer) {
-      window.OurlimeMultiplayer.reportScore(g.score, { level: g.id, won: true });
-      window.OurlimeMultiplayer.finish({ level: g.id, won: true, score: g.score });
-      window.ourlimeOnlineRace = false;
-    }
     GG.ui.fillVictory(g, newBest, hasNext, unlock && GG.save.isCharacterUnlocked(unlock.id) ? unlock.name : '');
     app.state = 'victory';
     GG.ui.showOverlay('victory');
@@ -105,26 +100,10 @@
   }
   function showGameOver() {
     var g = app.game; if (!g) return;
-    if (window.ourlimeOnlineRace && window.OurlimeMultiplayer) {
-      window.OurlimeMultiplayer.reportScore(g.score, { level: g.id, won: false });
-      window.OurlimeMultiplayer.finish({ level: g.id, won: false, score: g.score });
-      window.ourlimeOnlineRace = false;
-    }
     GG.ui.fillGameOver(g);
     app.state = 'gameover';
     GG.ui.showOverlay('gameover');
   }
-  window.ourlimeMultiplayerStartData = function () { return { level: 1 }; };
-  window.addEventListener('ourlime:mp:start', function (event) {
-    var level = event.detail && event.detail.data && event.detail.data.level;
-    if (!Number.isInteger(level) || level < 1 || level > GG.levels.length) return;
-    window.ourlimeOnlineRace = true;
-    GG.ui.go(function () { startLevel(level); });
-  });
-  ['left', 'disconnect', 'roomClosed'].forEach(function (type) {
-    window.addEventListener('ourlime:mp:' + type, function () { window.ourlimeOnlineRace = false; });
-  });
-
   /* ---------- main loop (single rAF chain) ---------- */
   function frame(now) {
     app.raf = requestAnimationFrame(frame);
