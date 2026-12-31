@@ -8596,8 +8596,9 @@ ${done ? "" : '<button class="go" data-k="again">Play again</button>'}<button cl
       function draw() {
         ctx.setTransform(SC, 0, 0, SC, 0, 0);
         if (!G || scr === "menu" || scr === "lobby") {
-          ctx.drawImage(getBG(S.ar), 0, 0);
-          drawAnimatedBG(S.ar, performance.now() / 1000);
+          const backgroundArena = scr === "welcome" ? 0 : S.ar;
+          ctx.drawImage(getBG(backgroundArena), 0, 0);
+          drawAnimatedBG(backgroundArena, performance.now() / 1000);
           return;
         }
         const a = AR[G.ar],
